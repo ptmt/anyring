@@ -3,6 +3,132 @@ import UIKit
 
 final class Tests_iOS: XCTestCase {
     @MainActor
+    func testGlowStyleAccessibility() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        let ring = app.buttons["ring1"]
+        for _ in 0..<16 { if ring.isHittable { break }; app.swipeUp() }
+        XCTAssertTrue(ring.isHittable); ring.tap()
+        let picker = app.buttons["glowStyle"]
+        for _ in 0..<16 {
+            if picker.exists && picker.frame.minY > app.navigationBars.firstMatch.frame.maxY && picker.frame.maxY < app.frame.maxY - 28 { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(picker.isHittable)
+        XCTAssertGreaterThanOrEqual(picker.frame.height, 44)
+        XCTAssertGreaterThanOrEqual(picker.frame.minX, app.frame.minX)
+        XCTAssertLessThanOrEqual(picker.frame.maxX, app.frame.maxX)
+        XCTAssertLessThan(picker.frame.maxY, app.frame.maxY - 28)
+        picker.tap()
+        XCTAssertTrue(app.buttons["Focused Rim"].waitForExistence(timeout: 3))
+        capture(app, name: "Glow AX style menu")
+        app.buttons["Focused Rim"].tap()
+        XCTAssertEqual(picker.value as? String, "Focused Rim")
+        capture(app, name: "Glow AX controls")
+    }
+
+    @MainActor
+    func testGlowVariantsPersistAndPreview() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let palette = app.buttons["palette.Aurora"]
+        for _ in 0..<8 { if palette.isHittable { break }; app.swipeUp() }
+        XCTAssertTrue(palette.isHittable); palette.tap()
+        var overviewFrames: [CGRect] = []
+        for name in ["Soft Bloom", "Focused Rim", "Ambient"] {
+            let ring = app.buttons["ring1"]
+            for _ in 0..<8 { if ring.isHittable { break }; app.swipeUp() }
+            XCTAssertTrue(ring.isHittable); ring.tap()
+            let picker = app.buttons["glowStyle"]
+            for _ in 0..<8 { if picker.isHittable { break }; app.swipeUp() }
+            XCTAssertTrue(picker.waitForExistence(timeout: 3))
+            guard picker.exists else { return }
+            picker.tap(); app.buttons[name].tap()
+            XCTAssertEqual(picker.value as? String, name)
+            capture(app, name: "Glow \(name) controls")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            for _ in 0..<8 { app.swipeDown() }
+            sleep(2)
+            let frames = (0..<3).map { app.descendants(matching: .any)["metric.\($0)"].firstMatch.frame }
+                + [app.buttons["saveConfiguration"].frame]
+            if overviewFrames.isEmpty { overviewFrames = frames }
+            XCTAssertEqual(frames, overviewFrames, "Style changes must not move the overview or its neighboring save row")
+            capture(app, name: "Glow \(name) overview")
+        }
+        let save = app.buttons["saveConfiguration"]
+        for _ in 0..<6 { if save.isHittable { break }; app.swipeUp() }
+        save.tap()
+        let naming = app.alerts["Save template"]
+        XCTAssertTrue(naming.waitForExistence(timeout: 5))
+        naming.textFields["Template name"].tap()
+        naming.textFields["Template name"].typeText("Ambient saved")
+        naming.buttons["Save"].tap()
+        let preset = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'savedConfiguration.'")).firstMatch
+        XCTAssertTrue(preset.waitForExistence(timeout: 5)); XCTAssertTrue(preset.isSelected)
+        for _ in 0..<8 { if palette.isHittable { break }; app.swipeUp() }
+        palette.tap()
+        for _ in 0..<8 { if preset.isHittable { break }; app.swipeDown() }
+        XCTAssertFalse(preset.isSelected)
+        preset.tap(); app.alerts.buttons["Use template"].tap()
+        XCTAssertTrue(preset.isSelected)
+        capture(app, name: "Glow saved variant restored")
+        app.terminate()
+        app.launchArguments = ["--ui-testing", "--preserve-test-settings", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let ring = app.buttons["ring1"]
+        for _ in 0..<8 { if ring.isHittable { break }; app.swipeUp() }
+        ring.tap()
+        let picker = app.buttons["glowStyle"]
+        for _ in 0..<8 { if picker.isHittable { break }; app.swipeUp() }
+        XCTAssertEqual(picker.value as? String, "Ambient")
+        let outer = app.switches["Outer Glow"]
+        outer.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        XCTAssertEqual(outer.value as? String, "0")
+        app.terminate(); app.launch()
+        for _ in 0..<8 { if ring.isHittable { break }; app.swipeUp() }
+        ring.tap()
+        for _ in 0..<8 { if outer.isHittable { break }; app.swipeUp() }
+        XCTAssertEqual(outer.value as? String, "0")
+        capture(app, name: "Glow explicit off cold launch")
+    }
+
+    @MainActor
+    func testGlowOffOnNativePreview() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let ring = app.buttons["ring1"]
+        for _ in 0..<8 { if ring.isHittable { break }; app.swipeUp() }
+        XCTAssertTrue(ring.waitForExistence(timeout: 5)); ring.tap()
+        let outer = app.switches["Outer Glow"]
+        for _ in 0..<8 { if outer.isHittable { break }; app.swipeUp() }
+        XCTAssertTrue(outer.isHittable)
+        XCTAssertEqual(outer.value as? String, "1")
+        outer.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        sleep(1)
+        XCTAssertEqual(outer.value as? String, "0")
+        capture(app, name: "Native glow off controls")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        for _ in 0..<8 { app.swipeDown() }
+        sleep(2)
+        capture(app, name: "Native glow off overview")
+        for _ in 0..<8 { if ring.isHittable { break }; app.swipeUp() }
+        ring.tap()
+        for _ in 0..<8 { if outer.isHittable { break }; app.swipeUp() }
+        outer.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        sleep(1)
+        XCTAssertEqual(outer.value as? String, "1")
+        capture(app, name: "Native glow on controls")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        for _ in 0..<8 { app.swipeDown() }
+        sleep(2)
+        capture(app, name: "Native glow on overview")
+    }
+
+    @MainActor
     func testMetricInfoStableStatusGeometry() throws {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing", "--dashboard-density-fixture", "--metric-info-fixture", "--refresh-probe",

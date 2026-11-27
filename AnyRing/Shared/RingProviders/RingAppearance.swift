@@ -13,4 +13,6 @@ struct RingAppearance: Codable, Sendable {
     var secondaryColor: CodableColor? = nil
     var outerGlow: Bool = true
     var innerGlow: Bool = false
+    // Missing in existing archives: preserve their original rendering and explicit switches.
+    var glowStyle: RingGlowStyle? = nil
 }

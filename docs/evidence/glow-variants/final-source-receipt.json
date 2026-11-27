@@ -1,0 +1,15 @@
+{
+  "base": "b09a0935e420d3d76950b5773b0fbbec9ca2e0bb",
+  "note": "Production and UI tests identical across final matrix; unit tests subsequently extended with 300pt and durable cache checks, followed by complete passing rerun.",
+  "files": {
+    "AnyRing/AnyRingTests/ConfigurationTests.swift": "ef9bdb273b4a3c84f0f55e5be496bef53ee447309a029ad881e8a8212af24149",
+    "AnyRing/Shared/Connectivity/AppController.swift": "01246efe799d83d26ed0fa0605f232fa6a2789eb55b7742bc8683303ce6b76ce",
+    "AnyRing/Shared/RingProviders/RingAppearance.swift": "67e11f8bd7181d6d1d2de09f4c495f5b9831891377e0e12c60a92ab6875b7569",
+    "AnyRing/Shared/Views/Common/TripleRing.swift": "551405778fb86b4a85ce36a6f3dfcfb20463434bb3252586798a083fd7e57cc9",
+    "AnyRing/Shared/Views/RingConfigurationView.swift": "463f26686db37df3e3a83612e2d4c74b4e9381fc3423529e5a6b1e1287573ff6",
+    "AnyRing/Shared/Views/TemplateView.swift": "b5d8eca0660ac6b302319834d97ecd3cf416df190625cd89fca6337047ef0988",
+    "AnyRing/Shared/Views/ViewModels/AnyRingViewModel.swift": "827a0c211d6ee021811bf5e5860f688a79ce340930695a26fea5ce9abe7fb6d1",
+    "AnyRing/Shared/Views/ViewModels/RingViewModel.swift": "0b6902e4e27a52def1edcbde842980cb2a4c2f77acf06465e83b9f019a176dec",
+    "AnyRing/Tests iOS/Tests_iOS.swift": "b6a44ef2c43ec5dc3b4c610c9e4c60c7090b60f85129354fca286ca8e44571db"
+  }
+}

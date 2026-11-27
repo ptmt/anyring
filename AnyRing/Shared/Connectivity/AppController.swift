@@ -60,7 +60,7 @@ final class AppController: ObservableObject {
                         let snapshot = palette.snapshots.list[ring]
                         config.configs[ring].appearance = RingAppearance(mainColor: snapshot.mainColor,
                             gradient: snapshot.gradient, secondaryColor: snapshot.secondaryColor,
-                            outerGlow: snapshot.outerGlow, innerGlow: snapshot.innerGlow)
+                            outerGlow: snapshot.outerGlow, innerGlow: snapshot.innerGlow, glowStyle: snapshot.glowStyle)
                         config.configs[ring].customName = "Synthetic \(index)-\(ring)"
                         config.configs[ring].maxValue += Double(index * 10 + ring)
                     }

@@ -1,0 +1,12 @@
+{
+  "region": [
+    90,
+    370,
+    550,
+    850
+  ],
+  "changedPixels": 75601,
+  "maxRGBDelta": 38,
+  "meanMaxRGBDelta": 4.645652173913043,
+  "note": "native screenshot ring region; no image modifications, only numeric comparison"
+}

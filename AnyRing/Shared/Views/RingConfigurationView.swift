@@ -125,6 +125,18 @@ struct RingConfigurationView: View {
             }
             Toggle("Inner Glow", isOn: binding({ $0.appearance.innerGlow }, { $0.appearance.innerGlow = $1 }))
             Toggle("Outer Glow", isOn: binding({ $0.appearance.outerGlow }, { $0.appearance.outerGlow = $1 }))
+            if ring.configuration.appearance.outerGlow {
+                Picker("Glow Style", selection: binding({ $0.appearance.glowStyle ?? .classic }, {
+                    $0.appearance.glowStyle = $1 == .classic ? nil : $1
+                })) {
+                    ForEach(RingGlowStyle.allCases, id: \.self) { style in
+                        Text(style.name).tag(style)
+                    }
+                }
+                .pickerStyle(.menu)
+                .accessibilityIdentifier("glowStyle")
+                .accessibilityValue((ring.configuration.appearance.glowStyle ?? .classic).name)
+            }
         }
         .onDisappear { permissionTask?.cancel() }
     }

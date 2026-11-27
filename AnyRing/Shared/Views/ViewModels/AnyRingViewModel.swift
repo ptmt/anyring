@@ -248,7 +248,7 @@ final class AnyRingViewModel: ObservableObject {
                         gradient: requested.appearance.gradient,
                         secondaryColor: requested.appearance.secondaryColor,
                         outerGlow: requested.appearance.outerGlow,
-                        innerGlow: requested.appearance.innerGlow))
+                        innerGlow: requested.appearance.innerGlow, glowStyle: requested.appearance.glowStyle))
                 }
             }
             var snapshots: [(RingID, RingSnapshot)] = []

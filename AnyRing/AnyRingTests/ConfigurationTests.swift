@@ -55,6 +55,31 @@ import SwiftUI
 /// Render the production widget view, not a reimplementation, at accessory sizes.
 final class WidgetRenderingTests: XCTestCase {
     @MainActor
+    func testGlowVariantsRenderWithinWidgetPrivacyBoundary() throws {
+        for style in [RingGlowStyle.softBloom, .focusedRim, .ambient] {
+            for family in [WidgetFamily.accessoryCircular, .accessoryRectangular, .systemSmall] {
+                func render(_ progress: Double, privateMode: Bool) throws -> UIImage {
+                    let rings = RingWrapper([0.8, 0.6, progress].map {
+                        RingSnapshot(progress: $0, mainColor: CodableColor(.purple), gradient: true,
+                            secondaryColor: CodableColor(Color(hex: 0x834395)), glowStyle: style)
+                    })
+                    let entry = SimpleEntry(date: Date(timeIntervalSince1970: 0), rings: rings,
+                        names: ["Synthetic A", "Synthetic B", "Synthetic C"], readingDate: nil)
+                    let renderer = ImageRenderer(content: RingWidgetEntryView(entry: entry, familyOverride: family)
+                        .redacted(reason: privateMode ? .privacy : []).environment(\.colorScheme, .dark)
+                        .frame(width: family == .accessoryCircular ? 76 : 170, height: family == .systemSmall ? 170 : 76).background(.black))
+                    renderer.scale = 3
+                    return try XCTUnwrap(renderer.uiImage)
+                }
+                XCTAssertEqual(try render(0.1, privateMode: true).pngData(), try render(1.5, privateMode: true).pngData())
+                let attachment = XCTAttachment(image: try render(0.4, privateMode: false))
+                attachment.name = "Glow \(style.rawValue) \(family) synthetic widget"
+                attachment.lifetime = .keepAlways; add(attachment)
+            }
+        }
+    }
+
+    @MainActor
     func testTrackingWeekRolloverRefreshesReadingsAndTimeZoneChanges() async throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
@@ -1646,6 +1671,212 @@ struct LiveSyncReceiptTests {
         }
         #expect(model.globalConfig.shape == .star)
         #expect(watchStore.restore()?.global.shape == .star)
+    }
+}
+
+@Suite @MainActor
+struct GlowStyleTests {
+    @Test func variantsPreserveOpaqueTubeAndTipPixelsAcrossShapesAndLaps() throws {
+        for size in [CGFloat(44), 160, 300] {
+            for shape in RingShape.allCases {
+                let width = size / (shape.isPointed ? 20 : 12)
+                let inset = width / 2 + 0.5
+                let contour = RingContour(shape: shape, rect: CGRect(x: inset, y: inset,
+                    width: size - 2 * inset, height: size - 2 * inset))
+                for progress in [0.001, 0.5, 0.999, 1, 1.2, 2.5] {
+                    func pixels(_ glow: RingGlowStyle?) throws -> [UInt8] {
+                        let snapshot = RingSnapshot(progress: progress, mainColor: CodableColor(.purple), gradient: true,
+                            secondaryColor: CodableColor(Color(hex: 0x834395)), outerGlow: glow != nil, glowStyle: glow)
+                        let renderer = ImageRenderer(content: RingDrawing(snapshot: snapshot, kind: shape,
+                            lineWidth: width, progress: progress, simplified: size == 44)
+                            .frame(width: size, height: size).padding(24))
+                        renderer.scale = 2
+                        let image = try #require(renderer.cgImage)
+                        var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
+                        try bytes.withUnsafeMutableBytes { buffer in
+                            let context = try #require(CGContext(data: buffer.baseAddress, width: image.width, height: image.height,
+                                bitsPerComponent: 8, bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+                            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+                        }
+                        return bytes
+                    }
+                    let off = try pixels(nil)
+                    for style in [RingGlowStyle.softBloom, .focusedRim, .ambient] {
+                        let on = try pixels(style)
+                        let side = Int((size + 48) * 2)
+                        var opaqueSamples = 0
+                        for position in [0.1 * min(progress, 1), 0.5 * min(progress, 1), 0.9 * min(progress, 1), RingProgress(progress).head] {
+                            let point = contour.point(at: position)
+                            let x = Int((24 + point.x) * 2), y = Int((24 + point.y) * 2)
+                            let index = (y * side + x) * 4
+                            // A subpixel butt endpoint may be translucent: the halo correctly
+                            // shows through its antialiasing. Compare only genuinely opaque tube.
+                            guard off[index + 3] == 255 else { continue }
+                            opaqueSamples += 1
+                            for channel in 0..<3 {
+                                #expect(abs(Int(off[index + channel]) - Int(on[index + channel])) <= 2,
+                                    "Halo must not repaint the tube or tip: \(style), \(shape), \(size), \(progress)")
+                            }
+                        }
+                        if progress > 0.01 { #expect(opaqueSamples >= 1) }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test func newStylesHonorAlwaysOn() throws {
+        for style in [RingGlowStyle.softBloom, .focusedRim, .ambient] {
+            func image(glow: Bool, reduced: Bool) throws -> Data {
+                let snapshot = RingSnapshot(progress: 0.65, mainColor: CodableColor(.purple), outerGlow: glow, glowStyle: style)
+                let renderer = ImageRenderer(content: RingDrawing(snapshot: snapshot, kind: .circle,
+                    lineWidth: 12, progress: 0.65).frame(width: 140, height: 140).padding(24).background(.black)
+                    .environment(\.isLuminanceReduced, reduced))
+                return try #require(renderer.uiImage?.pngData())
+            }
+            let off = try image(glow: false, reduced: false)
+            #expect(try image(glow: true, reduced: true) == off)
+        }
+    }
+
+    @Test func legacyArchivesAndOlderReadersKeepExplicitChoices() throws {
+        struct LegacyAppearance: Codable {
+            var mainColor: CodableColor
+            var gradient: Bool
+            var secondaryColor: CodableColor?
+            var outerGlow: Bool
+            var innerGlow: Bool
+        }
+        let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
+        for outer in [false, true] {
+            for inner in [false, true] {
+                let legacy = LegacyAppearance(mainColor: CodableColor(.mint), gradient: false,
+                    secondaryColor: nil, outerGlow: outer, innerGlow: inner)
+                let bytes = try encoder.encode(legacy)
+                var restored = try JSONDecoder().decode(RingAppearance.self, from: bytes)
+                #expect(restored.glowStyle == nil)
+                #expect(try encoder.encode(restored) == bytes)
+                restored.glowStyle = .focusedRim
+                let oldReader = try JSONDecoder().decode(LegacyAppearance.self, from: encoder.encode(restored))
+                #expect(oldReader.outerGlow == outer)
+                #expect(oldReader.innerGlow == inner)
+                #expect(!oldReader.gradient)
+            }
+        }
+        let oldSnapshot = RingSnapshot(progress: 1.2, mainColor: CodableColor(.mint), outerGlow: false)
+        let bytes = try encoder.encode(oldSnapshot)
+        #expect(try encoder.encode(JSONDecoder().decode(RingSnapshot.self, from: bytes)) == bytes)
+        #expect(try JSONDecoder().decode(RingGlowStyle.self, from: Data("\"future-style\"".utf8)) == .classic)
+    }
+
+    @Test func majorityPaletteDefaultsAreSubtleAndExplicit() throws {
+        let flat = Set(["Graphite", "Terracotta", "Classic", "Sea Glass", "Rose Quartz"])
+        #expect(RingPalette.all.count == 18)
+        for palette in RingPalette.all {
+            for ring in palette.snapshots.list {
+                let enabled = !flat.contains(palette.name)
+                #expect(ring.gradient == enabled, "\(palette.name)")
+                #expect(ring.outerGlow == enabled, "\(palette.name)")
+                #expect(!ring.innerGlow)
+                if enabled {
+                    #expect(ring.glowStyle != nil)
+                    let second = try #require(ring.secondaryColor)
+                    #expect(abs(ring.mainColor.red - second.red) <= 0.15)
+                    #expect(abs(ring.mainColor.green - second.green) <= 0.15)
+                    #expect(abs(ring.mainColor.blue - second.blue) <= 0.15)
+                    #expect(second.alpha == ring.mainColor.alpha)
+                }
+            }
+        }
+    }
+
+    @Test func styleFlowsThroughSelectionCacheAndColdSavedRestoration() async throws {
+        let suite = "GlowPersistence.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = UserDefaultsConfigurationPersistence(userDefaults: defaults)
+        let model = AnyRingViewModel(persistence: store, dataSource: MockHealthKitDataSource(), requestAuthorization: false)
+        let original = model.config
+        let ring = try #require(model.rings?.first)
+        var snapshot = ring.snapshot(); snapshot.glowStyle = .ambient; snapshot.outerGlow = false
+        ring.updateFromSnapshot(snapshot: snapshot)
+        #expect(ring.configuration.appearance.glowStyle == .ambient)
+        #expect(ring.snapshot().glowStyle == .ambient)
+        let snapshots = try await model.getSnapshots()
+        #expect(snapshots.first.glowStyle == .ambient)
+        let readingDate = Date(timeIntervalSince1970: 1_700_000_000)
+        store.widgetCache.store(lastSnapshot: snapshots, config: model.config, date: readingDate)
+        let cached = try #require(SimpleCache(storage: defaults).restoreReading(config: model.config))
+        #expect(cached.rings.first?.glowStyle == .ambient)
+        #expect(cached.rings.first?.outerGlow == false)
+        #expect(cached.date == readingDate)
+        #expect(!ring.snapshot().outerGlow)
+        let saved = try model.saveConfiguration(named: "Explicit off")
+        ring.updateFromSnapshot(snapshot: RingPalette.all[0].snapshots.first)
+        try model.selectConfiguration(id: saved.id)
+        let cold = AnyRingViewModel(persistence: UserDefaultsConfigurationPersistence(userDefaults: defaults), dataSource: MockHealthKitDataSource(), requestAuthorization: false)
+        #expect(cold.config == saved.config)
+        #expect(cold.config.configs[0].appearance.glowStyle == .ambient)
+        #expect(!cold.config.configs[0].appearance.outerGlow)
+        #expect(cold.config.configs[0].maxValue == original.configs[0].maxValue)
+        let restoredSource = try #require(cold.config.configs[0] as? HealthKitProvider.Configuration)
+        let originalSource = try #require(original.configs[0] as? HealthKitProvider.Configuration)
+        #expect(restoredSource.healthKitParams == originalSource.healthKitParams)
+        var readingSettings = cold.config
+        readingSettings.configs[0].appearance = original.configs[0].appearance
+        #expect(readingSettings == original)
+    }
+
+    @Test func variantsHaveDistinctControlledHalos() throws {
+        for dark in [false, true] {
+            for size in [CGFloat(44), 160, 300] {
+                var images: [Data] = []
+                for style in RingGlowStyle.allCases {
+                    let snapshot = RingSnapshot(progress: 0.65, mainColor: CodableColor(Color(hex: 0x6D5EF5)),
+                        outerGlow: true, glowStyle: style)
+                    let renderer = ImageRenderer(content: RingDrawing(snapshot: snapshot, kind: .roundedSquare,
+                        lineWidth: size / 12, progress: 0.65, simplified: size == 44)
+                        .frame(width: size, height: size).padding(24)
+                        .background(dark ? Color.black : Color.white))
+                    renderer.scale = 3
+                    images.append(try #require(renderer.uiImage?.pngData()))
+                }
+                #expect(Set(images).count == 4, "Classic and three new halos must be visually distinct at \(size)pt")
+                let sheet = HStack(spacing: 16) {
+                    ForEach(0..<5) { index in
+                        VStack {
+                            Text(index == 0 ? "Off" : RingGlowStyle.allCases[index - 1].name).font(.caption)
+                            let snapshot = RingSnapshot(progress: 0.65, mainColor: CodableColor(Color(hex: 0x6D5EF5)),
+                                gradient: true, secondaryColor: CodableColor(Color(hex: 0x5E50E0)),
+                                outerGlow: index != 0, glowStyle: index == 0 ? nil : RingGlowStyle.allCases[index - 1])
+                            RingDrawing(snapshot: snapshot, kind: .roundedSquare, lineWidth: size / 12,
+                                progress: 0.65, simplified: size == 44).frame(width: size, height: size).padding(24)
+                        }
+                    }
+                }.padding(16).foregroundStyle(dark ? .white : .black).background(dark ? Color.black : Color.white)
+                let renderer = ImageRenderer(content: sheet); renderer.scale = 3
+                Attachment.record(try #require(renderer.uiImage), named: "Variants \(size) \(dark ? "dark" : "light")", as: .png)
+            }
+        }
+    }
+    @Test func explicitStyleSurvivesAppearanceAndSnapshotEncoding() throws {
+        for style in ["softBloom", "focusedRim", "ambient"] {
+            let appearance = RingAppearance(mainColor: CodableColor(.mint), outerGlow: false)
+            var object = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(appearance)) as? [String: Any])
+            object["glowStyle"] = style
+            let decoded = try JSONDecoder().decode(RingAppearance.self, from: JSONSerialization.data(withJSONObject: object))
+            let encoded = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(decoded)) as? [String: Any])
+            #expect(encoded["glowStyle"] as? String == style)
+            #expect(decoded.outerGlow == false)
+            let snapshot = RingSnapshot(progress: 0.65, mainColor: appearance.mainColor, outerGlow: false)
+            object = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(snapshot)) as? [String: Any])
+            object["glowStyle"] = style
+            let restored = try JSONDecoder().decode(RingSnapshot.self, from: JSONSerialization.data(withJSONObject: object))
+            let result = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(restored)) as? [String: Any])
+            #expect(result["glowStyle"] as? String == style)
+            #expect(restored.outerGlow == false)
+        }
     }
 }
 

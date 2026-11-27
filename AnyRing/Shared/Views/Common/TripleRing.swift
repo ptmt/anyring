@@ -31,6 +31,23 @@ enum RingShape: String, Codable, CaseIterable, Identifiable, Sendable {
     }
 }
 
+enum RingGlowStyle: String, Codable, CaseIterable, Sendable {
+    case classic, softBloom, focusedRim, ambient
+
+    var name: String {
+        switch self {
+        case .classic: "Classic"
+        case .softBloom: "Soft Bloom"
+        case .focusedRim: "Focused Rim"
+        case .ambient: "Ambient"
+        }
+    }
+
+    init(from decoder: Decoder) throws {
+        self = Self(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .classic
+    }
+}
+
 struct RingSnapshot: Codable, Sendable {
     let progress: Double
     let mainColor: CodableColor
@@ -38,6 +55,7 @@ struct RingSnapshot: Codable, Sendable {
     var secondaryColor: CodableColor? = nil
     var outerGlow: Bool = true
     var innerGlow: Bool = false
+    var glowStyle: RingGlowStyle? = nil
 
     /// Preserve over-goal progress without converting NaN/Infinity to Int or overflowing.
     var percentageText: String {
@@ -299,6 +317,7 @@ struct RingDrawing: View {
     let lineWidth: CGFloat
     let progress: Double
     var simplified = false
+    @Environment(\.isLuminanceReduced) private var luminanceReduced
 
     var body: some View {
         let padding = max(2, lineWidth * (simplified ? 0.6 : 1.2))
@@ -317,10 +336,14 @@ struct RingDrawing: View {
             let outline = arc.strokedPath(style)
 
             if snapshot.outerGlow {
-                var halo = context
-                halo.addFilter(.shadow(color: snapshot.mainColor.color.opacity(simplified ? 0.18 : 0.35),
-                                       radius: lineWidth * (simplified ? 0.18 : 0.42), options: .shadowOnly))
-                halo.drawLayer { layer in drawStroke(in: &layer, contour: contour, to: state.coverage, paint: paint, style: style) }
+                // Separate a colored near-edge lift from the wider falloff. Blurring the
+                // tube more alone loses definition, particularly for pale colors on white.
+                for pass in haloPasses {
+                    var halo = context
+                    halo.addFilter(.shadow(color: snapshot.mainColor.color.opacity(pass.opacity),
+                                           radius: lineWidth * pass.radius, options: .shadowOnly))
+                    halo.drawLayer { layer in drawStroke(in: &layer, contour: contour, to: state.coverage, paint: paint, style: style) }
+                }
             }
             context.drawLayer { layer in drawStroke(in: &layer, contour: contour, to: state.coverage, paint: paint, style: style) }
 
@@ -339,6 +362,18 @@ struct RingDrawing: View {
             drawHead(in: &context, contour: contour, state: state)
         }
         .padding(-padding) // Reserve real drawing space for halos beyond the stroke bounds.
+    }
+
+    private var haloPasses: [(radius: CGFloat, opacity: Double)] {
+        // The original nil style remains pixel-compatible; small/widget drawings get
+        // one bounded pass rather than the phone's two-layer bloom.
+        if luminanceReduced, let style = snapshot.glowStyle, style != .classic { return [] }
+        switch snapshot.glowStyle ?? .classic {
+        case .classic: return [(simplified ? 0.18 : 0.42, simplified ? 0.18 : 0.35)]
+        case .softBloom: return simplified ? [(0.16, 0.30)] : [(0.38, 0.38), (0.12, 0.32)]
+        case .focusedRim: return [(simplified ? 0.07 : 0.10, simplified ? 0.42 : 0.60)]
+        case .ambient: return simplified ? [(0.26, 0.26)] : [(0.60, 0.30), (0.24, 0.20)]
+        }
     }
 
     private func drawStroke(in context: inout GraphicsContext, contour: RingContour, to amount: Double,

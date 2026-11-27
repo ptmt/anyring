@@ -1,0 +1,134 @@
+[
+  {
+    "name": "Glow diagnostic rectangular dark",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/4F7CDAE6-3A4A-492F-8534-EED37E578E52.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/300E4114-34CB-44A3-A2CE-D2DAF2148441.png"
+  },
+  {
+    "name": "Glow diagnostic rectangular light",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/90213EF0-B5B0-4334-BA7D-18E76E1A6E49.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/CEDB5583-8D01-4DA3-8E87-DA54C14E87CA.png"
+  },
+  {
+    "name": "Glow diagnostic heart dark",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/7EA6EAD3-C586-4F15-B5ED-27790F9A0EE2.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/8A34EC33-C5D6-4F28-8C17-AB30EDC90FB5.png"
+  },
+  {
+    "name": "Glow diagnostic heart light",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/9ECD29C6-B87D-43CF-8A7D-05FBF47A1149.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/FF62F419-A9BF-4C99-84ED-14C87D9DFC45.png"
+  },
+  {
+    "name": "Glow diagnostic star dark",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/F9AAE369-5D84-4078-B24D-F16015C409EE.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/F988A031-9FF0-4EC5-9155-BDF16E792B2F.png"
+  },
+  {
+    "name": "Glow diagnostic star light",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/FA8B96D1-A449-4A4C-AAA5-C79BDB0CE447.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/6E0C8A67-6204-4F61-AD48-4D44EB0D6D1B.png"
+  },
+  {
+    "name": "Glow diagnostic hexagon dark",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/C80BF0A0-254D-4F44-BEF1-8CDF9C2D684B.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/BE9F24D4-9B86-400F-98A9-1F119EE709BA.png"
+  },
+  {
+    "name": "Glow diagnostic hexagon light",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/ED4C5E47-9006-4E90-9FC4-DDD8B24BFDB3.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/6D8738D0-E3F3-454B-AE9F-846419C019E6.png"
+  },
+  {
+    "name": "Glow diagnostic pentagon dark",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/D7BBE81E-27F1-4AEB-B2C0-5F9CDD6B67DA.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/E3A42F20-292F-4F3E-ABF3-A935DC665776.png"
+  },
+  {
+    "name": "Glow diagnostic pentagon light",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/0F212972-1D53-4C05-8401-1DB52B3DF30B.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/802D56F8-1761-4F57-9680-2EFDC0B59358.png"
+  },
+  {
+    "name": "Glow diagnostic diamond dark",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/4D25D38B-F945-4CFF-A980-68416BC8F14B.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/A1789F60-1620-4D79-9F13-D8008595E488.png"
+  },
+  {
+    "name": "Glow diagnostic diamond light",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/44BC3221-2ABB-4308-B67F-52DA478D65E3.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/884C0406-EE6B-46DB-B2F7-CE46B8CDE80C.png"
+  },
+  {
+    "name": "Glow diagnostic triangle dark",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/2EE4E24B-BAAF-4447-A715-CE9BC87315D6.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/670FB6A6-329B-4917-81C0-7E8AA0E2F041.png"
+  },
+  {
+    "name": "Glow diagnostic triangle light",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/142DCEEA-DD13-46CC-A49A-2A8C9B7D14D5.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/12452847-7EB4-4326-ACFA-F27745DB60B4.png"
+  },
+  {
+    "name": "Glow diagnostic capsule dark",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/8971FB85-12F5-42AD-B983-910F4B5A0E0D.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/AE8981C1-4FB7-49ED-9070-C91C1F822BA8.png"
+  },
+  {
+    "name": "Glow diagnostic capsule light",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/85CC5E7F-1FD0-47BD-8101-ECF1BB1935F8.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/C8D6413C-FACF-4534-822C-00FB6CEC1BCA.png"
+  },
+  {
+    "name": "Glow diagnostic squircle dark",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/197BC886-3603-4B83-B90C-B43FDAE57DCF.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/B6A74E11-0106-4639-B8A2-B1534D7F0990.png"
+  },
+  {
+    "name": "Glow diagnostic squircle light",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/5D0FA01E-1DCA-48F7-AAB9-8034E78106F7.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/F9FC8AD3-3CF1-422E-95D8-ACBD63312B22.png"
+  },
+  {
+    "name": "Glow diagnostic circle dark",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/6BE33B2F-B162-41EC-9964-90047BAC79D9.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/934F0209-0894-461C-8896-F07A6F760313.png"
+  },
+  {
+    "name": "Glow diagnostic circle light",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/1492351E-6FDF-4546-8B22-A2CC9D693D58.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/4923B0C0-3381-4AF0-B1ED-4C2A7300B2B7.png"
+  },
+  {
+    "name": "Glow diagnostic roundedSquare dark",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/7DE2BA1F-4E75-4A91-A471-EF2FF4566F28.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/FB2517C6-34D0-4A57-AC8A-31088F9555B9.png"
+  },
+  {
+    "name": "Glow diagnostic roundedSquare light",
+    "samePixels": true,
+    "before": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/baseline-png/E3C97B5A-0532-407F-97E8-553ED1B5AC72.png",
+    "after": "/Users/tinyserve/.hermes/cache/scratch/anyring-glow-variants/final-small-light-png/0FF72B02-1FFA-4B37-AF0D-EB4E91AE6CE7.png"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "run": "final-small-light",
+    "passedIdentities": 98,
+    "failed": 0,
+    "executions": 106
+  },
+  {
+    "run": "final-small-dark",
+    "passedIdentities": 3,
+    "failed": 0,
+    "executions": 3
+  },
+  {
+    "run": "final-normal-dark",
+    "passedIdentities": 3,
+    "failed": 0,
+    "executions": 3
+  },
+  {
+    "run": "final-normal-light",
+    "passedIdentities": 5,
+    "failed": 0,
+    "executions": 5
+  }
+]

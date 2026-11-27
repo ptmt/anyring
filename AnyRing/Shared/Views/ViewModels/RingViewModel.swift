@@ -115,7 +115,7 @@ final class RingViewModel: ObservableObject, @preconcurrency CustomStringConvert
         var updated = configuration
         updated.appearance = RingAppearance(mainColor: snapshot.mainColor, gradient: snapshot.gradient,
                                              secondaryColor: snapshot.secondaryColor,
-                                             outerGlow: snapshot.outerGlow, innerGlow: snapshot.innerGlow)
+                                             outerGlow: snapshot.outerGlow, innerGlow: snapshot.innerGlow, glowStyle: snapshot.glowStyle)
         update(config: updated)
     }
 
@@ -124,7 +124,7 @@ final class RingViewModel: ObservableObject, @preconcurrency CustomStringConvert
                      gradient: configuration.appearance.gradient,
                      secondaryColor: configuration.appearance.secondaryColor,
                      outerGlow: configuration.appearance.outerGlow,
-                     innerGlow: configuration.appearance.innerGlow)
+                     innerGlow: configuration.appearance.innerGlow, glowStyle: configuration.appearance.glowStyle)
     }
 
     var description: String { progress.description + units }

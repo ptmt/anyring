@@ -1,0 +1,58 @@
+[
+  {
+    "appearance": "light",
+    "style": "Classic",
+    "changedPixels": 65687,
+    "maxRGBDelta": 31,
+    "meanMaxRGBDelta": 1.9263565294214333
+  },
+  {
+    "appearance": "light",
+    "style": "Soft Bloom",
+    "changedPixels": 60436,
+    "maxRGBDelta": 52,
+    "meanMaxRGBDelta": 2.3295991535174227
+  },
+  {
+    "appearance": "light",
+    "style": "Focused Rim",
+    "changedPixels": 19433,
+    "maxRGBDelta": 45,
+    "meanMaxRGBDelta": 0.8424325073964497
+  },
+  {
+    "appearance": "light",
+    "style": "Ambient",
+    "changedPixels": 90957,
+    "maxRGBDelta": 39,
+    "meanMaxRGBDelta": 2.857104700854701
+  },
+  {
+    "appearance": "dark",
+    "style": "Classic",
+    "changedPixels": 71341,
+    "maxRGBDelta": 45,
+    "meanMaxRGBDelta": 2.928855399408284
+  },
+  {
+    "appearance": "dark",
+    "style": "Soft Bloom",
+    "changedPixels": 65549,
+    "maxRGBDelta": 79,
+    "meanMaxRGBDelta": 3.5425809500328733
+  },
+  {
+    "appearance": "dark",
+    "style": "Focused Rim",
+    "changedPixels": 21504,
+    "maxRGBDelta": 68,
+    "meanMaxRGBDelta": 1.283479207758054
+  },
+  {
+    "appearance": "dark",
+    "style": "Ambient",
+    "changedPixels": 99506,
+    "maxRGBDelta": 59,
+    "meanMaxRGBDelta": 4.352877424391847
+  }
+]
