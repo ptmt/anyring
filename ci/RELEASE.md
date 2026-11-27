@@ -1,5 +1,12 @@
 # AnyProgress releases
 
+## Glow variants and palette defaults — 2.0 (51.1)
+
+- Approved source **`0e3edfa2afb0860bf407c49dc4218f434d038f17`**: Soft Bloom, Focused Rim and Ambient, explicit new glow/gradient defaults for 13 of 18 palettes. Classic, existing saved choices and explicit off remain preserved. [Scope and evidence](../docs/GLOW-VARIANTS.md).
+- [Publication 46067661295, attempt 1](https://github.com/ptmt/anyring/actions/runs/46067661295): **success**. Validation **140736798463**, upload **140754294518**. Archive **51.1**, marketing **2.0**. All four profiles validated and targets signed; **ARCHIVE SUCCEEDED**, Apple **Uploaded package is processing. / Upload succeeded.** at **2026-11-27T21:55:35Z**, then **EXPORT SUCCEEDED**. Credential cleanup succeeded; zero GitHub artifacts. Processing completion and tester availability unverified; no App Review submission.
+- Normal non-force push with remote read-back; exactly one explicit publish dispatch, no retry or source edits. Push-only **46067654112** also succeeded and skipped upload. Hosted full Debug and targeted Release passed; validation took 49m28s within the existing 50-minute budget. No tests weakened or workflow changed; nonblocking checkout Node.js 20 deprecation warning.
+- Nine final source hashes matched; all five retained xcresults were re-read rather than rerunning the verified simulator matrix. Fresh **29 offline tests**, shell syntax and diff checks passed. Original `anyring` HEAD/index/exact status and all **13** dirty-file hashes preserved; no local simulator mutation, new DerivedData or KeineMagie changes. Receipt: `docs/evidence/glow-variants/publication-receipt.json`, also in `~/.hermes/cache/scratch/anyring-glow-variants/`.
+
 ## Stable native metric information — 2.0 (49.1)
 
 - Approved source **`1cdf725e97078ac3d52c6498b390858c3e4c8197`**, atop `3badeda1225b765185b9e4c17a06adbca45b13b4`. Gray iPhone overview diagnostics now live in native sheets behind constant 44pt information controls; ready/error/loading transitions retain stable row/card geometry. Names, current/target values, unknown semantics, Health reads/cache, saved-template highlight, No data copy and all four shipping targets remain unchanged. [Scope and local receipts](../docs/METRIC-INFORMATION.md).

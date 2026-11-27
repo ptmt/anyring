@@ -1,6 +1,12 @@
-# Glow variants — local preview candidate
+# Glow variants — published 2.0 (51.1)
 
-Based on freshly fetched `origin/main` **b09a0935e420d3d76950b5773b0fbbec9ca2e0bb**, whose released app source is **1cdf725e97078ac3d52c6498b390858c3e4c8197 / 2.0 (49.1)**. Worktree: `/Users/tinyserve/Projects/anyring-glow-variants`, branch `fix/glow-variants`. **Not published; user design approval remains required.** No version, signing, entitlement, identifier or release-workflow changes.
+Approved source **0e3edfa2afb0860bf407c49dc4218f434d038f17**, based on **b09a0935e420d3d76950b5773b0fbbec9ca2e0bb**. Worktree: `/Users/tinyserve/Projects/anyring-glow-variants`, branch `fix/glow-variants`. No marketing-version, signing, entitlement, identifier or release-workflow changes.
+
+## Publication — November 27, 2026
+
+[Run 46067661295](https://github.com/ptmt/anyring/actions/runs/46067661295), attempt 1, succeeded on the exact approved source: validation **140736798463**, upload **140754294518**. Archive build **51.1**, marketing **2.0**. All four profiles validated and shipping targets signed; **ARCHIVE SUCCEEDED**, Apple **Uploaded package is processing. / Upload succeeded.** at **2026-11-27T21:55:35Z**, then **EXPORT SUCCEEDED**. Signing cleanup succeeded; zero GitHub artifacts. Apple processing completion and tester availability remain unverified; no App Review submission.
+
+Normal non-force push and remote SHA read-back, exactly one explicit `publish=true` dispatch, no reruns or source changes. Push validation **46067654112** also succeeded and skipped upload. Hosted full Debug and targeted Release gates passed without weakening tests. Before publishing, all nine final source hashes and five actual xcresults were re-read; the existing matrix was reused rather than rerun. Fresh offline discovery **29/29**, shell syntax and diff checks passed. Concise receipt: `docs/evidence/glow-variants/publication-receipt.json`; scratch copy under `~/.hermes/cache/scratch/anyring-glow-variants/`. Checkout reported a nonblocking Node.js 20 deprecation warning.
 
 ## Diagnosis and design
 
@@ -66,7 +72,7 @@ Unmodified PNGs are in `docs/evidence/glow-variants/`:
 - `glow-*-synthetic-widget.png`: production widget rendering fixtures, not actual hosted widgets.
 - Parsed final summaries, source receipts and numeric pixel-comparison receipts accompany the images.
 
-Original `/Users/tinyserve/Projects/anyring` exact 13-entry dirty status, all 13 file hashes, HEAD and index bytes were verified unchanged. No KeineMagie source or another worktree was edited. The two borrowed devices were restored to normal dark / SE light and read back **Shutdown**. No device was created, cloned, erased or deleted; no paired Watch was touched. No push, upload or paid AI operation occurred.
+Original `/Users/tinyserve/Projects/anyring` exact 13-entry dirty status, all 13 file hashes, HEAD and index bytes were verified unchanged. No KeineMagie source or another worktree was edited. The two borrowed devices were restored to normal dark / SE light and read back **Shutdown**. No device was created, cloned, erased or deleted; no paired Watch was touched. The preview stage performed no push or upload; the subsequently authorized publication is recorded above. No paid AI operation occurred.
 
 The retained RED runs catch missing style serialization, identical variant rasters, old palette defaults, dropped style propagation, absent native picker and absent reduced-luminance suppression. Two initial test compile mistakes were corrected before their RED execution (existential source cast; read-only contrast environment). An initial opaque-core probe incorrectly included translucent subpixel square endpoints: the corrected test measures actual alpha and retains the same channel-difference tolerance, requiring opaque sample coverage. Production endpoint geometry was not changed to satisfy that test.
 
