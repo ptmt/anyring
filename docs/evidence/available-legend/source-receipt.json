@@ -1,0 +1,8 @@
+{
+  "AnyRing/AnyRingTests/ConfigurationTests.swift": "48bea9ab60ff7f895a6fb6bdf14edc83c7f6b35f588bec216ce2b34e507e509a",
+  "AnyRing/Shared/Views/Common/RingLabel.swift": "9c978bf720e753e69638bf4447012269a3b56e3f404c6325070b18515d925885",
+  "AnyRing/Shared/Views/MainScreen.swift": "6b4f059c89669f808d4e7368c65a6129bb66f2bbf20050656e39924f21749b35",
+  "AnyRing/Shared/Views/ViewModels/RingViewModel.swift": "8041e1bcdc10659f74d0bd00a8a94a9ed0b1e80c607eea38460a041fe12c4f61",
+  "AnyRing/Tests iOS/Tests_iOS.swift": "78164e6bf1ed3298c572360eb697efcfcf6c65bd93e412b266f39eee9fa4c9cb",
+  "ci/tests/test_compact_metric_labels.py": "b462564a163c7c734b4a4c6322fc057650fa91472f50e72750b87a39c01ce574"
+}

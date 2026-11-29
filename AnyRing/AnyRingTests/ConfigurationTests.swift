@@ -980,6 +980,45 @@ private final class CancellableHealthDataSource: HealthKitDataSource {
 
 @Suite @MainActor
 struct HealthRefreshTests {
+    @Test func informationUsesAvailabilityWithoutChangingZeroOrMissingSemantics() async throws {
+        for result: Result<Double, Error> in [.success(36.5), .success(0), .success(0.001),
+                                              .failure(HealthDataError.noSamples)] {
+            let source = ControlledHealthDataSource()
+            let model = model(source)
+            try await waitUntil { source.reads.count == 3 }
+            let ring = model.rings!.first
+            #expect(ring.needsReadingInformation)
+            #expect(ring.valueText == "—")
+            source.reads.forEach { $0.complete(result) }
+            try await waitUntil { model.rings!.list.allSatisfy { !$0.isRefreshing } }
+            switch result {
+            case .success(let value):
+                #expect(ring.needsReadingInformation == (value == 0))
+                #expect(ring.progress.absolute == value)
+                #expect(ring.error == nil)
+                if value < 0.01 { #expect(ring.valueText == "0") }
+            case .failure:
+                #expect(ring.needsReadingInformation)
+                #expect(ring.valueText == "—")
+                #expect(ring.error is HealthDataError)
+            }
+        }
+        let source = ControlledHealthDataSource()
+        let model = model(source)
+        try await waitUntil { source.reads.count == 3 }
+        source.reads.forEach { $0.complete(.success(36.5)) }
+        try await waitUntil { model.rings!.list.allSatisfy { !$0.isRefreshing } }
+        let ring = model.rings!.first
+        ring.refresh()
+        #expect(!ring.needsReadingInformation) // retained valid value while refreshing
+        try await waitUntil { source.reads.count == 4 }
+        source.reads[3].complete(.failure(HealthDataError.noSamples))
+        try await waitUntil { !ring.isRefreshing }
+        #expect(ring.needsReadingInformation)
+        #expect(ring.progress.absolute == 36.5) // don't erase the prior reading
+        #expect(ring.valueText != "—")
+    }
+
     @Test func selectingSavedSourcesRequeriesAndRejectsObsoleteWidgetResults() async throws {
         let source = ControlledHealthDataSource()
         let model = model(source)

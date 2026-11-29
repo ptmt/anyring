@@ -3,6 +3,53 @@ import UIKit
 
 final class Tests_iOS: XCTestCase {
     @MainActor
+    func testAvailableLegendFitsWithoutInformation() {
+        for (language, locale) in [("en", "en_US"), ("de", "de_DE"), ("ru", "ru_RU")] {
+            let app = XCUIApplication()
+            app.launchArguments = ["--ui-testing", "--dashboard-density-fixture", "--legend-availability-fixture",
+                                   "-AppleLanguages", "(\(language))", "-AppleLocale", locale]
+            app.launch()
+            let first = app.descendants(matching: .any)["metric.0"].firstMatch
+            XCTAssertTrue(first.waitForExistence(timeout: 10))
+            capture(app, name: "Available legend \(locale) synthetic")
+            for index in 0..<3 {
+                let metric = app.descendants(matching: .any)["metric.\(index)"].firstMatch
+                XCTAssertFalse(app.buttons["metricInfo.\(index)"].exists)
+                XCTAssertLessThanOrEqual(metric.frame.height, app.frame.width >= 390 ? 40 : 60,
+                                         "One reading line on normal phones; readable wrapping on narrow phones")
+                XCTAssertGreaterThanOrEqual(metric.frame.minX, app.frame.minX)
+                XCTAssertLessThanOrEqual(metric.frame.maxX, app.frame.maxX)
+            }
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    func testAvailableLegendAccessibilityFallback() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--dashboard-density-fixture", "--legend-availability-fixture",
+                               "-AppleLanguages", "(de)", "-AppleLocale", "de_DE",
+                               "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        for index in 0..<3 {
+            let metric = app.descendants(matching: .any)["metric.\(index)"].firstMatch
+            for _ in 0..<18 {
+                if metric.exists && metric.frame.minY >= 80 && metric.frame.maxY < app.frame.maxY - 40 { break }
+                let upward = !metric.exists || metric.frame.maxY >= app.frame.maxY - 40
+                let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: upward ? 0.65 : 0.3))
+                start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: upward ? -80 : 80)),
+                            withVelocity: .slow, thenHoldForDuration: 0.3)
+            }
+            XCTAssertFalse(app.buttons["metricInfo.\(index)"].exists)
+            XCTAssertGreaterThanOrEqual(metric.frame.minY, 80)
+            XCTAssertLessThan(metric.frame.maxY, app.frame.maxY - 40)
+            XCTAssertGreaterThanOrEqual(metric.frame.minX, app.frame.minX)
+            XCTAssertLessThanOrEqual(metric.frame.maxX, app.frame.maxX)
+            capture(app, name: "Available legend AX \(index) synthetic")
+        }
+    }
+
+    @MainActor
     func testGlowStyleAccessibility() {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -136,7 +183,7 @@ final class Tests_iOS: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["fixture.ready"].waitForExistence(timeout: 10))
         var baseline: [CGRect] = []
-        for state in ["ready", "error", "loading", "ready"] {
+        for state in ["ready", "zero", "error", "loading", "ready"] {
             app.buttons["fixture.\(state)"].tap()
             let metrics = (0..<3).map { app.descendants(matching: .any)["metric.\($0)"].firstMatch }
             let card = app.cells.containing(.button, identifier: "trackingPeriod").firstMatch
@@ -144,10 +191,19 @@ final class Tests_iOS: XCTestCase {
             let receipt = XCTAttachment(string: "\(state): \(frames)")
             receipt.name = "Metric geometry \(state)"; receipt.lifetime = .keepAlways; add(receipt)
             capture(app, name: "Metric info \(state) synthetic")
-            if baseline.isEmpty { baseline = frames }
-            for i in frames.indices {
-                XCTAssertEqual(frames[i].minY, baseline[i].minY, accuracy: 0.34, "\(state) frame \(i) moved")
-                XCTAssertEqual(frames[i].height, baseline[i].height, accuracy: 0.34, "\(state) frame \(i) resized")
+            for i in metrics.indices {
+                XCTAssertEqual(app.buttons["metricInfo.\(i)"].exists, state != "ready")
+                if state == "zero" { XCTAssertTrue(metrics[i].label.contains(", 0 ")) }
+                if state == "error" || state == "loading" { XCTAssertTrue(metrics[i].label.contains("—")) }
+                XCTAssertGreaterThanOrEqual(frames[i].minX, app.frame.minX)
+                XCTAssertLessThanOrEqual(frames[i].maxX, app.frame.maxX)
+                if i > 0 { XCTAssertGreaterThan(frames[i].minY, frames[i - 1].maxY) }
+            }
+            // The ready row now deliberately releases the whole information column.
+            // Zero/missing/loading retain diagnostics; ready need not reserve its height.
+            if state == "ready" {
+                if baseline.isEmpty { baseline = frames }
+                XCTAssertEqual(frames, baseline, "Returning to available restores the same layout")
             }
         }
     }
@@ -186,6 +242,13 @@ final class Tests_iOS: XCTestCase {
             XCTAssertTrue(button.isHittable)
             XCTAssertEqual(app.descendants(matching: .any)["refreshVerification"].firstMatch.value as? String, before,
                            "Opening and closing information must not fetch Health data")
+            button.tap()
+            app.buttons["sheetFixture.ready"].tap()
+            XCTAssertTrue(app.buttons["metricInfoDone"].exists, "Available reading must not dismiss its open details")
+            app.buttons["metricInfoDone"].tap()
+            XCTAssertFalse(button.exists, "Release the information control after recovery")
+            XCTAssertEqual(app.descendants(matching: .any)["refreshVerification"].firstMatch.value as? String, before)
+            app.buttons["fixture.error"].tap()
         }
     }
 
@@ -211,8 +274,8 @@ final class Tests_iOS: XCTestCase {
         app.launchArguments = ["--ui-testing", "--metric-info-fixture", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
                                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
-        XCTAssertTrue(app.buttons["fixture.ready"].waitForExistence(timeout: 10))
-        app.buttons["fixture.ready"].tap()
+        XCTAssertTrue(app.buttons["fixture.error"].waitForExistence(timeout: 10))
+        app.buttons["fixture.error"].tap()
         for index in 0..<3 {
             let metric = app.descendants(matching: .any)["metric.\(index)"].firstMatch
             let button = app.buttons["metricInfo.\(index)"]
@@ -228,7 +291,9 @@ final class Tests_iOS: XCTestCase {
             XCTAssertGreaterThanOrEqual(button.frame.width, 44)
             XCTAssertGreaterThanOrEqual(button.frame.height, 44)
             let frame = metric.frame
-            for state in ["error", "loading", "ready", "error"] {
+            // Compare diagnostic states only: an available reading intentionally
+            // releases 44pt and may reflow large text; its full bounds are tested separately.
+            for state in ["error", "loading", "error"] {
                 app.buttons["fixture.\(state)"].tap()
                 XCTAssertEqual(metric.frame.minY, frame.minY, accuracy: 0.34)
                 XCTAssertEqual(metric.frame.height, frame.height, accuracy: 0.34)

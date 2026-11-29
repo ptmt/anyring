@@ -1,0 +1,247 @@
+[
+  {
+    "path": "docs/evidence/available-legend/final-normal-light-en.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-normal-light-attachments/4BB49BC4-F4AF-4480-8473-2806BCA7A8B2.png",
+    "name": "Available legend en_US synthetic_0_796BBE78-2AF7-403B-9F38-A5B5D64C8D88.png",
+    "sha256": "755a97a65454cbad46930c10f35120f4fa9248e83f8c2dbdb27820f2708beefc",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "docs/evidence/available-legend/final-normal-light-de.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-normal-light-attachments/9E376E5D-B6E0-4BD6-A22D-35F9B72A3EFF.png",
+    "name": "Available legend de_DE synthetic_0_3912070F-4EAB-4B49-BD75-83982B557028.png",
+    "sha256": "26f594570c0498898a5e8f2cec54314ffcb5149c6e0ee866645056307623e25f",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "docs/evidence/available-legend/final-normal-light-ru.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-normal-light-attachments/C4BFAA24-CB8C-4DA2-A6AC-69FA79C0D196.png",
+    "name": "Available legend ru_RU synthetic_0_52338E1F-9D9F-4B12-9B63-C333EDDFDFDE.png",
+    "sha256": "bf1b0cb721e4c350e24eb0877edbe41da0d69b7e99c76665c0299a4d7414c8fd",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "docs/evidence/available-legend/final-normal-light-ax-steps.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-normal-light-attachments/32B4C039-E817-4A2C-AD8F-79B7B8AD47FE.png",
+    "name": "Available legend AX 1 synthetic_0_27826906-9FF2-4472-9D74-F03937C517EC.png",
+    "sha256": "01085f300131559f9022744b0bc05ba4aff925d15a1d9dcd71a4e5d436d944c5",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "docs/evidence/available-legend/final-normal-light-zero.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-normal-light-attachments/A70F0136-ADDD-407B-BB76-5932D4CDBBCC.png",
+    "name": "Metric info zero synthetic_0_53436B87-B1E2-4E4E-A8F5-799DCE097DB4.png",
+    "sha256": "b716ce5fa6a5525a032a4e746cbec94e2455d4e0473f1ef3cbd2e5207e08ba66",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "docs/evidence/available-legend/final-normal-light-missing.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-normal-light-attachments/DEAB2B7D-3C62-4FF2-8A44-18F7F3DA23CD.png",
+    "name": "Metric info clean overview synthetic_0_74E532D1-A503-4C37-88D4-B93BEC25291E.png",
+    "sha256": "63dfc1249f796f6e57a8cb0fc528fbca1eb73e9b1aec2f85fd6b99b3e5613c02",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "docs/evidence/available-legend/final-normal-light-missing-sheet.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-normal-light-attachments/25F44EA8-B61A-4C9F-A492-BB70574EFD93.png",
+    "name": "Metric info clean Swim sheet synthetic_0_33DD0408-2E26-49B1-9B16-5AC7C5AF9571.png",
+    "sha256": "9aeab5ea057d3f96e41407fe9585d4998ae011cba2d9a011437d5e468ef4ba39",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "docs/evidence/available-legend/final-normal-dark-en.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-normal-dark-attachments/5701D354-A60B-47E0-9AAA-F30EB0F31DB6.png",
+    "name": "Available legend en_US synthetic_0_C3BE99DC-AAC2-416C-BC95-E3978DD2C64B.png",
+    "sha256": "e0c8366b3fb75164f7077b4975b69e72470fa780e8da4e4b16ee13c85d3c4559",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "docs/evidence/available-legend/final-normal-dark-de.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-normal-dark-attachments/6116F7F9-8054-43D0-A654-C2E59C88E4C7.png",
+    "name": "Available legend de_DE synthetic_0_75423C6A-DBC3-42A2-A1BE-FCB6AE727A1C.png",
+    "sha256": "cb1cf96abf7e346e59b3ea9a6610e4cacccb3a1b88a5e4dba0ac80c1c3896688",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "docs/evidence/available-legend/final-normal-dark-ru.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-normal-dark-attachments/A68C2FD3-CB20-4AE4-B75E-E00C0E31E1CE.png",
+    "name": "Available legend ru_RU synthetic_0_80A23882-1481-415C-A16E-870BCCE3B606.png",
+    "sha256": "6c585a73fd1919c9bbf6ddd8c2e959aae307f6ca3406690c226304c190d677f5",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "docs/evidence/available-legend/final-normal-dark-ax-steps.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-normal-dark-attachments/485369D6-0735-40A6-8315-E32A38F3C113.png",
+    "name": "Available legend AX 1 synthetic_0_D59B4CEE-2616-4227-8357-1BC7A2641340.png",
+    "sha256": "c32cf4cab3b5194a3227b8dfa5465217658dae22c82ad957b4a47f94b4f4408b",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "docs/evidence/available-legend/final-normal-dark-zero.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-normal-dark-attachments/9F1DB191-086D-4F6C-996D-088B024EE0B0.png",
+    "name": "Metric info zero synthetic_0_C310D1A0-8EB0-4C6A-8936-D680BE3DA3B5.png",
+    "sha256": "00faaa1ede7e9b7143ecacc5ccc4369785178e577b77a0aeee32926be3c4da63",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "docs/evidence/available-legend/final-normal-dark-missing.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-normal-dark-attachments/2515F656-3C4E-4F7E-8BCC-03FA277B4674.png",
+    "name": "Metric info clean overview synthetic_0_C017A132-957A-4C30-BA02-7158213D0916.png",
+    "sha256": "c7a32b10b159144eac34f53f60314bb8b6620f8e6133469c53b9bd86e03d252a",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "docs/evidence/available-legend/final-normal-dark-missing-sheet.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-normal-dark-attachments/CA03CF2F-4109-4977-A7F7-0D5B163148F4.png",
+    "name": "Metric info clean Swim sheet synthetic_0_E7227A0D-1F89-47F8-8FA8-84403CBCFFB7.png",
+    "sha256": "fc31d64982d1ba8eb854c81b067e868adea8a944144ffbc1e2cdbbd6128f9ddc",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "docs/evidence/available-legend/final-small-light-en.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-small-light-attachments/4805DC9C-E427-478D-AA83-6122B1161A02.png",
+    "name": "Available legend en_US synthetic_0_041F41F7-093B-428F-9196-F305E7A3FC5F.png",
+    "sha256": "7fac9eefde16b8da2e0396966450aa84c6835243416ebdb975d60fd0e868d7b3",
+    "width": 750,
+    "height": 1334
+  },
+  {
+    "path": "docs/evidence/available-legend/final-small-light-de.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-small-light-attachments/ABF3611A-10F7-4565-BDD0-DD36793007B8.png",
+    "name": "Available legend de_DE synthetic_0_D863FFE3-77E5-42A1-B9AC-D4BBC0885E8A.png",
+    "sha256": "18c22b81cefa28a34ea25eec48347284aa6a8426f7e25a28a66d8eb99b85b7bc",
+    "width": 750,
+    "height": 1334
+  },
+  {
+    "path": "docs/evidence/available-legend/final-small-light-ru.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-small-light-attachments/BD8F2761-05CD-4EC3-B271-B6F6079CFFBB.png",
+    "name": "Available legend ru_RU synthetic_0_0F8FE68C-6D00-4D38-92DC-E0BD8048E7AC.png",
+    "sha256": "50a2b218fe8fe8d4f1f191e619fa0f3129a982fbe07aa65b8e416f44815d4b3b",
+    "width": 750,
+    "height": 1334
+  },
+  {
+    "path": "docs/evidence/available-legend/final-small-light-ax-steps.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-small-light-attachments/51A03A20-5E8F-4E43-832C-23B97E5631E9.png",
+    "name": "Available legend AX 1 synthetic_0_B33802B5-4017-42BF-B607-9BCEA4F549B7.png",
+    "sha256": "3fca5aae078d962df3522be9547d5821efeafda593facaea3a247f23b3ceef10",
+    "width": 750,
+    "height": 1334
+  },
+  {
+    "path": "docs/evidence/available-legend/final-small-light-zero.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-small-light-attachments/131956CB-7162-4F81-BA2A-1F14C7529B34.png",
+    "name": "Metric info zero synthetic_0_14E64E21-D6A5-4C99-AD30-FC7D38577E1D.png",
+    "sha256": "328c416ba92c6b52b5885216658ab40fd4c55c85a49a9f1165a9ef79ba508461",
+    "width": 750,
+    "height": 1334
+  },
+  {
+    "path": "docs/evidence/available-legend/final-small-light-missing.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-small-light-attachments/4D740E50-9A40-47E5-A222-F438E215A4D5.png",
+    "name": "Metric info clean overview synthetic_0_215635B8-085D-439A-8757-D2952B566BFB.png",
+    "sha256": "b24b8b000ed2c519ae476f3e57f9259249a475f97c7c50be4e255d5241cf699f",
+    "width": 750,
+    "height": 1334
+  },
+  {
+    "path": "docs/evidence/available-legend/final-small-light-missing-sheet.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-small-light-attachments/36B242B6-FE64-4182-AEC9-39187D1CDC01.png",
+    "name": "Metric info clean Swim sheet synthetic_0_C9FB7014-0439-4C6C-A10F-63C9817A7B3E.png",
+    "sha256": "92c59b03ea8ad4925ef2e43fc5fcfd4bd99410f43473c0566928cbc8ac36a5c9",
+    "width": 750,
+    "height": 1334
+  },
+  {
+    "path": "docs/evidence/available-legend/final-small-dark-en.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-small-dark-attachments/BCA5FC26-674C-4CAB-9710-0FBAD357F49B.png",
+    "name": "Available legend en_US synthetic_0_3A66AF1D-CA47-41E9-801F-A73CE243566D.png",
+    "sha256": "d8164dfde71498f57b230ebe015befb9279578019f959208ae02f271b6b7b338",
+    "width": 750,
+    "height": 1334
+  },
+  {
+    "path": "docs/evidence/available-legend/final-small-dark-de.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-small-dark-attachments/68F1FBEF-1F7E-4FFE-96C9-D89B166E6A0F.png",
+    "name": "Available legend de_DE synthetic_0_04ED8E4E-F060-4F18-9BAF-14B29A8DE6CD.png",
+    "sha256": "659ca048a7aab8c98441325d82c8bf5d5617d4606e710b322440af8d37aa153b",
+    "width": 750,
+    "height": 1334
+  },
+  {
+    "path": "docs/evidence/available-legend/final-small-dark-ru.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-small-dark-attachments/DF59F50F-4A9D-46CE-8205-ABE9B8056ED0.png",
+    "name": "Available legend ru_RU synthetic_0_6B6F87EB-239F-4281-AECA-5388FE271437.png",
+    "sha256": "870a0185128656008417fad0e73edb5002d848b658d9f99ec9d01dcdaab5a315",
+    "width": 750,
+    "height": 1334
+  },
+  {
+    "path": "docs/evidence/available-legend/final-small-dark-ax-steps.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-small-dark-attachments/510E9CCA-E8CE-4F05-93D5-E52C58796260.png",
+    "name": "Available legend AX 1 synthetic_0_A0CFDC1F-EA88-4244-907A-1481B6D6CB6B.png",
+    "sha256": "d808f9d5312cc9a05eb227d30cde62065ae6cae608ae8faac362c16bb8292a48",
+    "width": 750,
+    "height": 1334
+  },
+  {
+    "path": "docs/evidence/available-legend/final-small-dark-zero.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-small-dark-attachments/F65864AB-51EC-4A81-BD01-4779CAA4ABF4.png",
+    "name": "Metric info zero synthetic_0_D6991FA9-B574-48F4-BD2E-93568BECAC58.png",
+    "sha256": "678747fc12f49a6589a3c671c0ddaec80b35843532c1547cf3f8980a35b6ac36",
+    "width": 750,
+    "height": 1334
+  },
+  {
+    "path": "docs/evidence/available-legend/final-small-dark-missing.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-small-dark-attachments/D2489075-F970-4E07-96F2-99483BDE9F92.png",
+    "name": "Metric info clean overview synthetic_0_07E805B9-4CA3-4FA0-968B-94C02F96FDFD.png",
+    "sha256": "bc0770dc8f0438d6fa21275bab05f2374094bcb040cccf0802d79d63f091a6e7",
+    "width": 750,
+    "height": 1334
+  },
+  {
+    "path": "docs/evidence/available-legend/final-small-dark-missing-sheet.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/final-small-dark-attachments/F5CCB7DE-9098-4C8A-A185-027B9F008D86.png",
+    "name": "Metric info clean Swim sheet synthetic_0_D4A347D3-C74A-4FAA-97EA-E2EED6603619.png",
+    "sha256": "bc87c53027a3fc9dfd34c8a05436631b9d7e080cb20200d9bb529fae81aae953",
+    "width": 750,
+    "height": 1334
+  },
+  {
+    "path": "docs/evidence/available-legend/baseline-normal-dark-en_US.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/red-attachments/D73DFA2A-3266-4FF7-A423-6932B70B4642.png",
+    "sha256": "23ceec5a60704cbe1adc4b398ddd0814a5d5277f1f610bcb55f3ca608f37d0ee",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "docs/evidence/available-legend/baseline-normal-dark-de_DE.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/red-attachments/A087B86B-EF05-44A9-B764-4CDA70F3D5B7.png",
+    "sha256": "d749ed182ebbe320a035004711dfd704ca20d614e280833ccf93d048bda2bba3",
+    "width": 1206,
+    "height": 2622
+  },
+  {
+    "path": "docs/evidence/available-legend/baseline-normal-dark-ru_RU.png",
+    "source": "/Users/tinyserve/.hermes/cache/scratch/ap-legend/red-attachments/DCCFDF45-887C-48FC-B6A3-E02C8FDC6A3C.png",
+    "sha256": "29ffd7d010d36e145573a0666d947fe10b6988802656cbd3af07bcd9488d62bb",
+    "width": 1206,
+    "height": 2622
+  }
+]

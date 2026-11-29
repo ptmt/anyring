@@ -14,6 +14,10 @@ final class RingViewModel: ObservableObject, @preconcurrency CustomStringConvert
     var isReversed: Bool { (configuration as? HealthKitProvider.Configuration).map { $0.workoutMetric == nil && $0.healthKitParams.reversed } ?? false }
     var direction: String { isReversed ? "Lower is better" : "Higher is better" }
     var comparison: String { isReversed ? "≤" : "≥" }
+    /// Reading availability, not goal attainment or the rounded display string.
+    var needsReadingInformation: Bool {
+        error != nil || !progress.absolute.isFinite || progress.absolute == 0
+    }
     var valueText: String { progress.empty && (isRefreshing || error != nil) ? "—" : format(progress.absolute) }
     /// The configured goal, never the reverse metric's starting baseline.
     var targetText: String { format(isReversed ? configuration.minValue : configuration.maxValue) }
@@ -49,6 +53,17 @@ final class RingViewModel: ObservableObject, @preconcurrency CustomStringConvert
 
     func refresh() {
         #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("--ui-testing"),
+           ProcessInfo.processInfo.arguments.contains("--legend-availability-fixture") {
+            refreshTask?.cancel()
+            refreshGeneration += 1
+            isRefreshing = false
+            error = nil
+            let values = [36.5, 12_891.2, 52.0]
+            progress = Progress(absolute: values[configuration.ring.rawValue],
+                                maxAbsolute: configuration.maxValue, minAbsolute: configuration.minValue)
+            return
+        }
         if ProcessInfo.processInfo.arguments.contains("--ui-testing"),
            ProcessInfo.processInfo.arguments.contains("--metric-info-fixture"),
            ProcessInfo.processInfo.arguments.contains("--metric-info-preview") {

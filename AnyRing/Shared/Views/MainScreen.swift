@@ -71,7 +71,7 @@ struct MainScreen: View {
                ProcessInfo.processInfo.arguments.contains("--metric-info-fixture"),
                !ProcessInfo.processInfo.arguments.contains("--metric-info-preview") {
                 HStack {
-                    ForEach(["error", "loading", "ready"], id: \.self) { state in
+                    ForEach(["error", "loading", "ready", "zero"], id: \.self) { state in
                         Button(state) { rings.list.forEach { $0.setMetricInfoFixture(state) } }
                             .accessibilityIdentifier("fixture.\(state)")
                     }

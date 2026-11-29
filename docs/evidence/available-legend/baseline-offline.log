@@ -1,0 +1,74 @@
+Locale: en_US
+55 / 42 bpm
+110 / 100 ms
+5,100.2 / 15,000 steps
+12.3 / 45.7 min
+8.8 / 30.2 min
+1,234.6 / 15,000.8 歩数 🏃
+55.2 / 42.8 уд/мин
+PASS: presentation cases, decimal precision, Unicode, baseline, pending/error
+
+Locale: fr_FR
+55 / 42 bpm
+110 / 100 ms
+5 100,2 / 15 000 steps
+12,3 / 45,7 min
+8,8 / 30,2 min
+1 234,6 / 15 000,8 歩数 🏃
+55,2 / 42,8 уд/мин
+PASS: presentation cases, decimal precision, Unicode, baseline, pending/error
+
+Locale: ru_RU
+55 / 42 bpm
+110 / 100 ms
+5 100,2 / 15 000 steps
+12,3 / 45,7 min
+8,8 / 30,2 min
+1 234,6 / 15 000,8 歩数 🏃
+55,2 / 42,8 уд/мин
+PASS: presentation cases, decimal precision, Unicode, baseline, pending/error
+
+Locale: ar_EG
+٥٥ / ٤٢ bpm
+١١٠ / ١٠٠ ms
+٥٬١٠٠٫٢ / ١٥٬٠٠٠ steps
+١٢٫٣ / ٤٥٫٧ min
+٨٫٨ / ٣٠٫٢ min
+١٬٢٣٤٫٦ / ١٥٬٠٠٠٫٨ 歩数 🏃
+٥٥٫٢ / ٤٢٫٨ уд/мин
+PASS: presentation cases, decimal precision, Unicode, baseline, pending/error
+
+test_actual_presentation_properties_keep_precision_and_goal_semantics (test_compact_metric_labels.CompactMetricLabels) ... ok
+test_overview_uses_inline_target_without_visible_goal_or_baseline (test_compact_metric_labels.CompactMetricLabels) ... ok
+test_empty_library_uses_single_intrinsic_save_control (test_dashboard_density.DashboardDensityContract) ... ok
+test_saved_strip_requests_intrinsic_vertical_size (test_dashboard_density.DashboardDensityContract) ... ok
+test_week_inclusion_is_not_a_table_underline (test_dashboard_density.DashboardDensityContract) ... ok
+test_cleanup_continues_after_one_profile_unlink_fails (test_profile_install.ProfileInstallTests) ... ok
+test_cleanup_preserves_replaced_profile_and_retries_after_keychain_failure (test_profile_install.ProfileInstallTests) ... ok
+test_failed_copy_is_journaled_and_cleaned (test_profile_install.ProfileInstallTests) ... ok
+test_install_and_cleanup_both_uuid_discovery_paths (test_profile_install.ProfileInstallTests) ... ok
+test_installed_profiles_are_independent_regular_private_copies (test_profile_install.ProfileInstallTests) ... ok
+test_invalid_uuid_cannot_escape_profile_directories (test_profile_install.ProfileInstallTests) ... ok
+test_ownership_journal_failure_removes_empty_reserved_file (test_profile_install.ProfileInstallTests) ... ok
+test_partial_install_failure_cleans_owned_copy_and_keeps_other_profiles (test_profile_install.ProfileInstallTests) ... ok
+test_preexisting_dangling_symlink_is_not_followed_or_replaced (test_profile_install.ProfileInstallTests) ... ok
+test_preexisting_profile_fails_before_mutating_either_path (test_profile_install.ProfileInstallTests) ... ok
+test_racing_destination_is_not_overwritten_or_removed (test_profile_install.ProfileInstallTests) ... ok
+test_all_healthkit_bundles_have_both_purpose_strings (test_release_contract.ReleaseContractTests) ... ok
+test_certificate_subject_matches_original_team_and_distribution (test_release_contract.ReleaseContractTests) ... ok
+test_ipad_orientation_and_encryption_metadata (test_release_contract.ReleaseContractTests) ... ok
+test_original_entitlements_and_target_scoped_signing (test_release_contract.ReleaseContractTests) ... ok
+test_release_is_main_only_and_has_retryable_cleanup (test_release_contract.ReleaseContractTests) ... ok
+test_bundle_ids_match_the_xcode_project (test_signing_metadata.SigningMetadataTests) ... ok
+test_certificate_must_belong_to_every_profile (test_signing_metadata.SigningMetadataTests) ... ok
+test_maps_every_bundle_to_its_profile (test_signing_metadata.SigningMetadataTests) ... ok
+test_rejects_expired_profile_and_missing_capabilities (test_signing_metadata.SigningMetadataTests) ... ok
+test_rejects_missing_and_duplicate_profiles (test_signing_metadata.SigningMetadataTests) ... ok
+test_rejects_wrong_team_app_and_profile_type (test_signing_metadata.SigningMetadataTests) ... ok
+test_requires_original_team_and_explicit_app_store_type (test_signing_metadata.SigningMetadataTests) ... ok
+test_no_readable_zones_uses_neutral_copy (test_workout_zone_copy.WorkoutZoneCopyTests) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 2.864s
+
+OK

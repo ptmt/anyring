@@ -1,0 +1,1 @@
+{"patterns": ["(?i)(?:api_key|password|secret|token)\\s*=\\s*[\\x22\\x27][^\\x22\\x27]{6,}", "os\\.system\\(|shell=True|pickle\\.loads?\\(", "^(?:<<<<<<<|=======|>>>>>>>)"], "findings": []}

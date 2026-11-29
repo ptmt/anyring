@@ -14,6 +14,52 @@ MODEL = ROOT / "AnyRing/Shared/Views/ViewModels/RingViewModel.swift"
 
 
 class CompactMetricLabels(unittest.TestCase):
+    def test_diagnostics_depend_on_raw_reading_not_goal_or_rounded_text(self):
+        source = MODEL.read_text()
+        self.assertIn('var needsReadingInformation: Bool', source)
+        properties = source.split('    var direction:', 1)[1].split('    var name:', 1)[0]
+        harness = '''import Foundation
+struct Input { var minValue: Double; var maxValue: Double }
+struct Reading { var absolute: Double; var empty: Bool { absolute == 0 } }
+struct Labels {
+    var configuration = Input(minValue: 0, maxValue: 100)
+    var progress: Reading
+    var isReversed = false
+    var units = "ms"
+    var isRefreshing = false
+    var error: NSError? = nil
+    var direction:''' + properties + '''
+}
+func check(_ condition: @autoclosure () -> Bool) { precondition(condition()) }
+for value in [36.5, 12891.2, 52, 0.001, 100, 101] {
+    var label = Labels(progress: Reading(absolute: value))
+    check(!label.needsReadingInformation)
+    label.isRefreshing = true
+    check(!label.needsReadingInformation) // retained valid reading during refresh
+    label.error = NSError(domain: "fixture", code: 1)
+    check(label.needsReadingInformation) // errors with retained readings stay actionable
+}
+var zero = Labels(progress: Reading(absolute: 0))
+check(zero.needsReadingInformation && zero.valueText == "0")
+zero.isRefreshing = true
+check(zero.needsReadingInformation && zero.valueText == "—")
+zero.isRefreshing = false
+zero.error = NSError(domain: "no-samples", code: 1)
+check(zero.needsReadingInformation && zero.valueText == "—")
+for invalid in [Double.nan, Double.infinity] {
+    check(Labels(progress: Reading(absolute: invalid)).needsReadingInformation)
+}
+let tiny = Labels(progress: Reading(absolute: 0.001))
+check(tiny.valueText == "0" && !tiny.needsReadingInformation)
+print("PASS: raw availability, zero, missing/loading, error, nonfinite, formatted zero")
+'''
+        with tempfile.TemporaryDirectory(prefix="legend-availability-", dir=os.environ.get("TMPDIR")) as folder:
+            swift = Path(folder) / "main.swift"
+            swift.write_text(harness)
+            result = subprocess.run(["swift", str(swift), "-AppleLocale", "en_US"], capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            print(result.stdout)
+
     def test_overview_uses_inline_target_without_visible_goal_or_baseline(self):
         source = (ROOT / "AnyRing/Shared/Views/Common/RingLabel.swift").read_text()
         overview = source.split("struct RingDashboardLegend: View", 1)[1].split("private struct RingInformationSheet", 1)[0]

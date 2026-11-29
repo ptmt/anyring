@@ -28,7 +28,7 @@ struct RingDashboardLegend: View {
         HStack(alignment: .center, spacing: 0) {
             summary.frame(maxWidth: .infinity, alignment: .leading)
             #if os(iOS)
-            if showsInformation {
+            if showsInformation && ring.needsReadingInformation {
                 Button { informationPresented = true } label: {
                     Image(systemName: "info.circle")
                         .font(.body).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -40,12 +40,17 @@ struct RingDashboardLegend: View {
                 .accessibilityHint("Shows reading status, source and period")
                 .accessibilityIdentifier("metricInfo.\(ring.configuration.ring.rawValue)")
                 .accessibilityFocused($informationFocused)
-                .sheet(isPresented: $informationPresented, onDismiss: { informationFocused = true }) {
-                    RingInformationSheet(ring: ring)
-                }
             }
             #endif
         }
+        #if os(iOS)
+        // Keep the presenter alive if a reading arrives while details are open.
+        .sheet(isPresented: $informationPresented, onDismiss: {
+            informationFocused = ring.needsReadingInformation
+        }) {
+            RingInformationSheet(ring: ring)
+        }
+        #endif
     }
 
     private var summary: some View {
