@@ -1,4 +1,8 @@
-# Available metric legend — local candidate, not published
+# Available metric legend — published 2.0 (53.1)
+
+## Publication
+
+User explicitly authorized publication on November 30, 2026. Independent review passed; exact source `9cac4d44dab91b4643bf9aa8800064f9ec0c321b` was uploaded once in CI `46455434049`, upload job `142001630824`. Apple **Upload succeeded** at **2026-11-30T16:33:45Z**, build **53.1**, marketing **2.0**. Processing completion/tester availability remain unverified. See `ci/RELEASE.md` and `docs/evidence/available-legend/publication-receipt.json`. The following scope/verification records describe the original pre-publication checkpoint; its former review/authorization gate is superseded by this receipt and the independent review.
 
 ## Scope
 

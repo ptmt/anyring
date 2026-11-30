@@ -1,5 +1,12 @@
 # AnyProgress releases
 
+## Available metric legend — 2.0 (53.1)
+
+- Approved release source **`9cac4d44dab91b4643bf9aa8800064f9ec0c321b`**, reviewed code `d16f528362b09f299376d2cc49b42f383688aa8d`. Available finite nonzero readings without errors remove the whole information column; zero/missing/error retain diagnostics. No precision, font, formula, saved configuration, goal, theme, identity or capability changes. [Scope](../docs/AVAILABLE-METRIC-LEGEND.md), [independent review](../docs/AVAILABLE-METRIC-LEGEND-INDEPENDENT-REVIEW.md).
+- [Publication 46455434049, attempt 1](https://github.com/ptmt/anyring/actions/runs/46455434049): **success**. Validation **141977019948**, upload **142001630824**. Logged build **53.1**, marketing **2.0**. All four shipping targets signed; **ARCHIVE SUCCEEDED**, Apple **Uploaded package is processing. / Upload succeeded.** at **2026-11-30T16:33:45Z**, then **EXPORT SUCCEEDED**. Credential cleanup succeeded, zero GitHub artifacts. Processing completion and tester availability unverified; no App Review submission.
+- Exactly one explicit publish dispatch after normal non-force push/readback from fresh remote base `e916863`; no retry, source edits or workflow changes. Hosted configuration, simulator build, unsigned archive, full Debug navigation/widget/app and targeted Release gates passed. Separate push-only run **46455421740** was still running at receipt collection; it is not claimed green.
+- Fresh **30 offline tests**, shell syntax and diff checks passed. Re-read all four exact-source xcresults (**119 passing identities / 127 executions**, zero failures/skips), verified all **6 source hashes** and **31 native PNGs**. No local simulator use, clone, new DerivedData or KeineMagie change. Original `anyring` HEAD, index, exact status and all **13 dirty-file hashes** preserved. Current release worktree and unique evidence retained; no cleanup/deletion needed. Receipt: `docs/evidence/available-legend/publication-receipt.json`.
+
 ## Glow variants and palette defaults — 2.0 (51.1)
 
 - Approved source **`0e3edfa2afb0860bf407c49dc4218f434d038f17`**: Soft Bloom, Focused Rim and Ambient, explicit new glow/gradient defaults for 13 of 18 palettes. Classic, existing saved choices and explicit off remain preserved. [Scope and evidence](../docs/GLOW-VARIANTS.md).

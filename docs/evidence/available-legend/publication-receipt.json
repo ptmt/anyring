@@ -1,0 +1,194 @@
+{
+  "run": {
+    "attempt": 1,
+    "conclusion": "success",
+    "headSha": "9cac4d44dab91b4643bf9aa8800064f9ec0c321b",
+    "jobs": [
+      {
+        "completedAt": "2026-11-30T16:28:43Z",
+        "conclusion": "success",
+        "databaseId": 141977019948,
+        "name": "Build iOS",
+        "startedAt": "2026-11-30T15:58:19Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-11-30T15:58:19Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-11-30T15:58:18Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-30T15:58:23Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "number": 2,
+            "startedAt": "2026-11-30T15:58:19Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-30T15:58:32Z",
+            "conclusion": "success",
+            "name": "Check distribution configuration",
+            "number": 3,
+            "startedAt": "2026-11-30T15:58:23Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-30T15:59:32Z",
+            "conclusion": "success",
+            "name": "Build for simulator",
+            "number": 4,
+            "startedAt": "2026-11-30T15:58:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-30T16:00:20Z",
+            "conclusion": "success",
+            "name": "Check Release archive",
+            "number": 5,
+            "startedAt": "2026-11-30T15:59:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-30T16:21:08Z",
+            "conclusion": "success",
+            "name": "Test app, widgets, and navigation",
+            "number": 6,
+            "startedAt": "2026-11-30T16:00:20Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-30T16:28:34Z",
+            "conclusion": "success",
+            "name": "Test Release HealthKit callbacks and native refresh",
+            "number": 7,
+            "startedAt": "2026-11-30T16:21:08Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-30T16:28:37Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "number": 14,
+            "startedAt": "2026-11-30T16:28:34Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-30T16:28:40Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 15,
+            "startedAt": "2026-11-30T16:28:37Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/ptmt/anyring/actions/runs/46455434049/job/141977019948"
+      },
+      {
+        "completedAt": "2026-11-30T16:33:53Z",
+        "conclusion": "success",
+        "databaseId": 142001630824,
+        "name": "Upload to TestFlight",
+        "startedAt": "2026-11-30T16:29:01Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-11-30T16:29:05Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-11-30T16:29:04Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-30T16:29:10Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "number": 2,
+            "startedAt": "2026-11-30T16:29:05Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-30T16:33:46Z",
+            "conclusion": "success",
+            "name": "Sign, archive, and upload",
+            "number": 3,
+            "startedAt": "2026-11-30T16:29:10Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-30T16:33:46Z",
+            "conclusion": "success",
+            "name": "Clean signing credentials",
+            "number": 4,
+            "startedAt": "2026-11-30T16:33:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-30T16:33:48Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "number": 8,
+            "startedAt": "2026-11-30T16:33:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-11-30T16:33:51Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "startedAt": "2026-11-30T16:33:48Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/ptmt/anyring/actions/runs/46455434049/job/142001630824"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/ptmt/anyring/actions/runs/46455434049"
+  },
+  "marketing_version": "2.0",
+  "build": "53.1",
+  "apple_receipts": [
+    "2026-11-30T16:29:10.8945990Z Release build number: 53.1",
+    "2026-11-30T16:30:33.6553870Z CodeSign /Users/runner/Library/Developer/Xcode/DerivedData/AnyRing-dlusffsliogeiaajrxlrhvdinzbn/Build/Intermediates.noindex/ArchiveIntermediates/AnyRing\\ (iOS)/IntermediateBuildFilesPath/UninstalledProducts/watchos/WatchRingWidgetExtension.appex (in target 'WatchRingWidgetExtension' from project 'AnyRing')",
+    "2026-11-30T16:30:33.6657930Z CodeSign /Users/runner/Library/Developer/Xcode/DerivedData/AnyRing-dlusffsliogeiaajrxlrhvdinzbn/Build/Intermediates.noindex/ArchiveIntermediates/AnyRing\\ (iOS)/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/RingWidgetExtension.appex (in target 'RingWidgetExtension' from project 'AnyRing')",
+    "2026-11-30T16:30:56.2545140Z CodeSign /Users/runner/Library/Developer/Xcode/DerivedData/AnyRing-dlusffsliogeiaajrxlrhvdinzbn/Build/Intermediates.noindex/ArchiveIntermediates/AnyRing\\ (iOS)/IntermediateBuildFilesPath/UninstalledProducts/watchos/AnyRingWatch.app (in target 'AnyRingWatch' from project 'AnyRing')",
+    "2026-11-30T16:31:25.5046050Z CodeSign /Users/runner/Library/Developer/Xcode/DerivedData/AnyRing-dlusffsliogeiaajrxlrhvdinzbn/Build/Intermediates.noindex/ArchiveIntermediates/AnyRing\\ (iOS)/InstallationBuildProductsLocation/Applications/AnyProgress.app (in target 'AnyRing (iOS)' from project 'AnyRing')",
+    "2026-11-30T16:31:28.1828330Z ** ARCHIVE SUCCEEDED **",
+    "2026-11-30T16:33:45.9514680Z 2026-11-30 16:33:45.950 xcodebuild[4009:15607] Progress 100%: Uploaded package is processing.",
+    "2026-11-30T16:33:45.9662720Z 2026-11-30 16:33:45.966 xcodebuild[4009:15607] Progress 100%: Upload succeeded.",
+    "2026-11-30T16:33:45.9938050Z ** EXPORT SUCCEEDED **"
+  ],
+  "artifacts_count": 0,
+  "original_preserved": {
+    "head": "2552ee52e2339f00828e82615aaa63903af4cede",
+    "status": " M AnyRing/AnyRingTests/ConfigurationTests.swift\n M AnyRing/RingWidget/RingWidget.swift\n M AnyRing/Shared/HealthKitDataSource/DeviceHealthKitDataSource.swift\n M AnyRing/Shared/HealthKitDataSource/HealthKitDataSource.swift\n M AnyRing/Shared/HealthKitDataSource/MockHealthKitDataSource.swift\n M AnyRing/Shared/RingProviders/DemoProvider.swift\n M AnyRing/Shared/RingProviders/HealthKit/HealthKitProvider.swift\n M AnyRing/Shared/RingProviders/RingProvider.swift\n M AnyRing/Shared/Views/RingConfigurationView.swift\n M AnyRing/Shared/Views/ViewModels/AnyRingViewModel.swift\n M AnyRing/Shared/Views/ViewModels/RingViewModel.swift\n M docs/HEALTHKIT-CRASH.md\n?? docs/HEALTHKIT-ASYNC.md\n",
+    "files": {
+      "docs/HEALTHKIT-ASYNC.md": "bcf33bed3b8d8f6e43be2b62a8ad219cb5c34e3cc27ce0345dc8d4ba108d3226",
+      "AnyRing/AnyRingTests/ConfigurationTests.swift": "a2c127ebf8de9cdfa0c4c51bdd8cef6bada9d3cc76f17ad077b02ec6c1171027",
+      "AnyRing/RingWidget/RingWidget.swift": "0a19cb6b26ccaac77dd4ab0554066a15d8db442cb2b0fce314d8aa9bd4903758",
+      "AnyRing/Shared/HealthKitDataSource/DeviceHealthKitDataSource.swift": "f8dbfb5257d95486b41e0eea0b7d6aeb46e8d1cb4b92c4b9cf10f54862712364",
+      "AnyRing/Shared/HealthKitDataSource/HealthKitDataSource.swift": "1e1df85a0d5576070d69c0b0c758d33ca2974824ebc23b6afb9eac4683a42252",
+      "AnyRing/Shared/HealthKitDataSource/MockHealthKitDataSource.swift": "1b4d9298bd37ec7e4cf26515584a37556b9f7f016763e56c05532a7a6a8b887f",
+      "AnyRing/Shared/RingProviders/DemoProvider.swift": "abe8e4eff2410ce8aac04e6aaf705b5bbb031ba6313445ba2c966d18b5a7e925",
+      "AnyRing/Shared/RingProviders/HealthKit/HealthKitProvider.swift": "464783cd62993d50a22c632195ef7c470e05366b871c6ed62633db0c75c45ffa",
+      "AnyRing/Shared/RingProviders/RingProvider.swift": "7a252e2e48fd2e163274cf716fd146bd7e1d97d908d7ba97f250abbc49b44e6f",
+      "AnyRing/Shared/Views/RingConfigurationView.swift": "cb28b9aa70abec96dcc0e09af68cc350a2072980d60d9bb49e83f3eea09d090b",
+      "AnyRing/Shared/Views/ViewModels/AnyRingViewModel.swift": "2b60dde518bf52860a2300fa7a56362c76aa7f8a32e2d3b4966bfb69c9446ccc",
+      "AnyRing/Shared/Views/ViewModels/RingViewModel.swift": "78a7532a82a99a8856295b8e6f5f105939a0976e8ba43eb4834b2195f078920e",
+      "docs/HEALTHKIT-CRASH.md": "5d6174363d436726cbf38bcdb5700adf1a7b20d3f59aa873fe8d0dfc63abd574"
+    },
+    "index": "9ee10522452e120287eb650fd65f92e97b075cf26f6d34beafe6594a368e1472"
+  },
+  "local_source_hashes_verified": 6,
+  "png_hashes_verified": 31,
+  "reused_native_identities": 119,
+  "reused_native_executions": 127,
+  "fresh_offline_passed": 30,
+  "processing_complete_verified": false,
+  "testers_available_verified": false
+}
