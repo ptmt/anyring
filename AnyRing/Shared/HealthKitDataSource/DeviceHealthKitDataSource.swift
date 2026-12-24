@@ -68,26 +68,55 @@ final class DeviceHealthKitDataSource: HealthKitDataSource {
         }
     }
 
-    func fetchStatistics(withStart startDate: Date, to endDate: Date, ofType sampleType: HKSampleType,
-                         unit: HKUnit, aggregation: Aggregation) async throws -> Double {
-        try Task.checkCancellation()
-        guard let quantityType = sampleType as? HKQuantityType else { throw HealthDataError.unsupportedType }
+    private static func quantityType(_ type: HKSampleType, aggregation: Aggregation) throws -> HKQuantityType {
+        guard let quantityType = type as? HKQuantityType else { throw HealthDataError.unsupportedType }
         guard (quantityType.aggregationStyle == .cumulative) == (aggregation == .sum) else {
             throw HealthDataError.unsupportedAggregation
         }
+        return quantityType
+    }
+
+    nonisolated private static func quantity(from result: HKStatistics?, aggregation: Aggregation) -> HKQuantity? {
+        switch aggregation {
+        case .sum: result?.sumQuantity()
+        case .avg: result?.averageQuantity()
+        case .min: result?.minimumQuantity()
+        case .max: result?.maximumQuantity()
+        }
+    }
+
+    func fetchHistory(for metric: HealthKitProvider.HealthKitConfiguration, in window: TrendWindow) async throws -> [TrendReading] {
+        try Task.checkCancellation()
+        let type = try Self.quantityType(metric.sampleType.hkSampleType, aggregation: metric.aggregation)
+        let predicate = HKQuery.predicateForSamples(withStart: window.start, end: window.end, options: .strictStartDate)
+        let query = HKStatisticsCollectionQueryDescriptor(
+            predicate: .quantitySample(type: type, predicate: predicate),
+            options: Self.statisticsOption(for: metric.aggregation),
+            anchorDate: window.start, intervalComponents: window.period.interval)
+        do {
+            let collection = try await query.result(for: healthStore)
+            try Task.checkCancellation()
+            return try window.readings { date in
+                let result = collection.statistics(for: date)
+                guard let quantity = Self.quantity(from: result, aggregation: metric.aggregation) else { return nil }
+                return try Self.quantityValue(quantity, unit: metric.units.hkunit, requireSamples: true)
+            }
+        } catch HKError.errorNoData {
+            return window.readings { _ in nil }
+        }
+    }
+
+    func fetchStatistics(withStart startDate: Date, to endDate: Date, ofType sampleType: HKSampleType,
+                         unit: HKUnit, aggregation: Aggregation) async throws -> Double {
+        try Task.checkCancellation()
+        let quantityType = try Self.quantityType(sampleType, aggregation: aggregation)
         let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictStartDate)
         // The native one-shot query owns execution and cancellation; no retained callback/query pair.
         let query = HKStatisticsQueryDescriptor(predicate: .quantitySample(type: quantityType, predicate: predicate),
                                                options: Self.statisticsOption(for: aggregation))
         let result = try await query.result(for: healthStore)
         try Task.checkCancellation()
-        let quantity: HKQuantity?
-        switch aggregation {
-        case .sum: quantity = result?.sumQuantity()
-        case .avg: quantity = result?.averageQuantity()
-        case .min: quantity = result?.minimumQuantity()
-        case .max: quantity = result?.maximumQuantity()
-        }
+        let quantity = Self.quantity(from: result, aggregation: aggregation)
         return try Self.quantityValue(quantity, unit: unit, requireSamples: requireSamples)
     }
 

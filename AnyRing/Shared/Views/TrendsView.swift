@@ -1,0 +1,256 @@
+import Charts
+import SwiftUI
+
+struct TrendsView: View {
+    let rings: RingWrapper<RingViewModel>
+    let dataSource: any HealthKitDataSource
+    @State var selectedRing: RingID
+    @State private var period = TrendPeriod.days
+    @State private var page = 0
+    @State private var now = Date.now
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var response: (request: Request, result: Result<[TrendReading], Error>)?
+
+    private struct Request: Hashable {
+        let ring: RingID
+        let period: TrendPeriod
+        let page: Int
+        let now: Date
+    }
+
+    var body: some View {
+        let ring = rings.list[selectedRing.rawValue]
+        let window = TrendWindow(period: period, page: page, now: now)
+        let request = Request(ring: selectedRing, period: period, page: page, now: now)
+        List {
+            Section {
+                Picker("Metric", selection: $selectedRing) {
+                    ForEach(rings.list, id: \.configuration.ring) { model in
+                        Text("\(model.name) · Ring \(model.configuration.ring.rawValue + 1)")
+                            .tag(model.configuration.ring)
+                    }
+                }
+                .pickerStyle(.menu)
+                .accessibilityIdentifier("trendMetric")
+                Picker("Group by", selection: $period) {
+                    ForEach(TrendPeriod.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("trendPeriod")
+                .onChange(of: period) { page = 0 }
+                dateNavigation(window)
+            }
+            if let config = ring.configuration as? HealthKitProvider.Configuration {
+                results(for: config, request: request)
+            }
+        }
+        .task(id: request) {
+            guard let config = ring.configuration as? HealthKitProvider.Configuration else { return }
+            do {
+                let readings = try await dataSource.history(for: config, in: window)
+                try Task.checkCancellation()
+                response = (request, .success(readings))
+            } catch {
+                if !Task.isCancelled { response = (request, .failure(error)) }
+            }
+        }
+        .navigationTitle("Trends")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        #endif
+        .toolbar {
+            if page > 0 {
+                Button("Latest") { page = 0 }
+            }
+        }
+        .onChange(of: scenePhase) { if scenePhase == .active { now = .now } }
+    }
+
+    private func dateNavigation(_ window: TrendWindow) -> some View {
+        HStack {
+            Button("Earlier", systemImage: "chevron.left") { page += 1 }
+                .accessibilityIdentifier("earlierTrends")
+            Spacer()
+            Text(rangeLabel(window)).font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
+            Spacer()
+            Button("Later", systemImage: "chevron.right") { page -= 1 }
+                .disabled(page == 0)
+                .accessibilityIdentifier("laterTrends")
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.borderless)
+    }
+
+    @ViewBuilder
+    private func results(for config: HealthKitProvider.Configuration, request: Request) -> some View {
+        switch response?.request == request ? response?.result : nil {
+        case nil:
+            ProgressView("Loading history").frame(maxWidth: .infinity)
+        case .failure(let error):
+            ContentUnavailableView {
+                Label("Couldn’t Load History", systemImage: "exclamationmark.triangle")
+            } description: {
+                Text(error.localizedDescription)
+            } actions: {
+                Button("Try Again") { now = .now }
+            }
+        case .success(let readings):
+            if let latest = readings.lastIndex(where: { $0.value != nil }) {
+                TrendChart(config: config, period: period, readings: readings,
+                           isLatestPage: page == 0, latest: latest)
+                    .id(request)
+            } else {
+                ContentUnavailableView("No Readings", systemImage: "chart.xyaxis.line",
+                    description: Text("Try a different date range or check access to \(config.name) in Apple Health."))
+            }
+        }
+    }
+
+    private func rangeLabel(_ window: TrendWindow) -> String {
+        let last = page == 0 ? window.end : window.end.addingTimeInterval(-1)
+        if window.period == .months {
+            return (window.start..<last).formatted(.interval.month(.abbreviated).year())
+        }
+        return (window.start..<last).formatted(.interval.day().month(.abbreviated).year())
+    }
+}
+
+private struct TrendChart: View {
+    let config: HealthKitProvider.Configuration
+    let period: TrendPeriod
+    let readings: [TrendReading]
+    let isLatestPage: Bool
+    let latest: Int
+    @State private var selectedDate: Date?
+
+    private var selected: Int {
+        readings.firstIndex { $0.start == selectedDate } ?? latest
+    }
+
+    private var color: Color { config.appearance.mainColor.color }
+    private var aggregation: String {
+        switch config.healthKitParams.aggregation {
+        case .sum: "Total"
+        case .avg: "Average"
+        case .min: "Minimum"
+        case .max: "Maximum"
+        }
+    }
+
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("\(aggregation) · \(label(selected))")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(value(selected)).font(.title.bold()).monospacedDigit()
+                        .accessibilityIdentifier("trendValue")
+                    if let change {
+                        Spacer()
+                        Text(change).font(.caption).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.trailing)
+                            .accessibilityIdentifier("trendChange")
+                    }
+                }
+                chart.frame(height: 200).accessibilityIdentifier("trendChart")
+            }
+            .padding(.vertical, 8)
+        }
+        Section("History") {
+            ForEach(readings.indices.reversed(), id: \.self) { index in
+                Button { selectedDate = readings[index].start } label: {
+                    LabeledContent(label(index), value: value(index))
+                        .monospacedDigit()
+                        .fontWeight(index == selected ? .semibold : .regular)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(index == selected ? .isSelected : [])
+                .accessibilityIdentifier("reading.\(index)")
+            }
+        }
+    }
+
+    @ChartContentBuilder
+    private func mark(at index: Double, value: Double) -> some ChartContent {
+        if value == 0 {
+            PointMark(x: .value("Period", index), y: .value(config.units, value))
+        } else {
+            RectangleMark(
+                xStart: .value("Start", index - 0.35),
+                xEnd: .value("End", index + 0.35),
+                yStart: .value("Baseline", 0.0),
+                yEnd: .value(config.units, value)
+            )
+            .cornerRadius(4)
+        }
+    }
+
+    private var chart: some View {
+        Chart {
+            ForEach(readings.indices, id: \.self) { index in
+                if let value = readings[index].value {
+                    mark(at: Double(index), value: value)
+                        .foregroundStyle(color.opacity(index == selected ? 1 : 0.55))
+                        .accessibilityLabel(label(index))
+                        .accessibilityValue(self.value(index))
+                }
+            }
+            if readings[selected].value == nil {
+                RuleMark(x: .value("Selected", Double(selected)))
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .chartXScale(domain: -0.5...(Double(readings.count) - 0.5))
+        .chartXAxis {
+            AxisMarks(values: Array(stride(from: 0, to: readings.count, by: 3)).map(Double.init)) { axis in
+                if let x = axis.as(Double.self), readings.indices.contains(Int(x)) {
+                    AxisValueLabel {
+                        Text(readings[Int(x)].start, format: period == .months ? .dateTime.month(.abbreviated) : .dateTime.month().day())
+                    }
+                }
+            }
+        }
+        .chartOverlay { proxy in
+            GeometryReader { geometry in
+                Color.clear.contentShape(Rectangle()).onTapGesture { location in
+                    guard let frame = proxy.plotFrame, geometry[frame].contains(location),
+                          let x: Double = proxy.value(atX: location.x - geometry[frame].minX),
+                          readings.indices.contains(Int(x.rounded())) else { return }
+                    selectedDate = readings[Int(x.rounded())].start
+                }
+            }
+        }
+    }
+
+    private var change: String? {
+        guard selected > 0, !(isLatestPage && selected == readings.count - 1),
+              let current = readings[selected].value, let previous = readings[selected - 1].value else { return nil }
+        let delta = (current - previous).formatted(.number.sign(strategy: .always(includingZero: false)).precision(.fractionLength(0...2)))
+        let unit = switch period {
+        case .days: "day"
+        case .weeks: "week"
+        case .months: "month"
+        }
+        return "\(delta) \(config.units) vs previous \(unit)"
+    }
+
+    private func value(_ index: Int) -> String {
+        guard let value = readings[index].value else { return "No data" }
+        return "\(value.formatted(.number.precision(.fractionLength(0...2)))) \(config.units)"
+    }
+
+    private func label(_ index: Int) -> String {
+        let date = readings[index].start
+        let dateLabel: String
+        switch period {
+        case .days: dateLabel = date.formatted(.dateTime.weekday().month().day())
+        case .weeks: dateLabel = "Week of \(date.formatted(.dateTime.month().day()))"
+        case .months: dateLabel = date.formatted(.dateTime.month(.wide).year())
+        }
+        return isLatestPage && index == readings.count - 1 ? "\(dateLabel) so far" : dateLabel
+    }
+}

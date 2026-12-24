@@ -14,10 +14,26 @@ protocol HealthKitDataSource {
     func isAvailable() -> Bool
     func requestPermissions(permissions: Set<HKObjectType>) async throws -> Bool
     func fetchWorkouts(from start: Date, to end: Date) async throws -> [WorkoutZoneRecord]
+    func fetchHistory(for metric: HealthKitProvider.HealthKitConfiguration, in window: TrendWindow) async throws -> [TrendReading]
     func fetchStatistics(withStart startDate: Date, to endDate: Date, ofType sampleType: HKSampleType, unit: HKUnit, aggregation: Aggregation) async throws -> Double
 }
 
 extension HealthKitDataSource {
+    func fetchHistory(for metric: HealthKitProvider.HealthKitConfiguration, in window: TrendWindow) async throws -> [TrendReading] {
+        throw HealthDataError.unsupportedType
+    }
+
+    func history(for config: HealthKitProvider.Configuration, in window: TrendWindow) async throws -> [TrendReading] {
+        guard let metric = config.workoutMetric else {
+            return try await fetchHistory(for: config.healthKitParams, in: window)
+        }
+        let workouts: [WorkoutZoneRecord]
+        do { workouts = try await fetchWorkouts(from: window.start, to: window.end) }
+        catch WorkoutZoneError.noReadableZones { return window.readings { _ in nil } }
+        try Task.checkCancellation()
+        return window.workoutReadings(for: metric, workouts: workouts)
+    }
+
     func fetchWorkouts(from start: Date, to end: Date) async throws -> [WorkoutZoneRecord] {
         throw WorkoutZoneError.unavailable
     }
@@ -95,5 +111,65 @@ enum WorkoutZoneTotals {
             seconds += metric.indices.reduce(0) { $0 + (durations[$1] ?? 0) }
         }
         return seconds / 60
+    }
+}
+
+enum TrendPeriod: String, CaseIterable {
+    case days = "Days"
+    case weeks = "Weeks"
+    case months = "Months"
+
+    var component: Calendar.Component {
+        switch self {
+        case .days: .day
+        case .weeks: .weekOfYear
+        case .months: .month
+        }
+    }
+
+    var interval: DateComponents {
+        switch self {
+        case .days: DateComponents(day: 1)
+        case .weeks: DateComponents(day: 7)
+        case .months: DateComponents(month: 1)
+        }
+    }
+}
+
+struct TrendReading {
+    let start: Date
+    let value: Double?
+}
+
+/// Page zero ends now. Older pages end at the start of the following page.
+struct TrendWindow {
+    let period: TrendPeriod
+    let start: Date
+    let end: Date
+    let starts: [Date]
+
+    init(period: TrendPeriod, page: Int, now: Date = .now, calendar: Calendar = .current) {
+        self.period = period
+        let count = period == .days ? 14 : 12
+        let current = calendar.dateInterval(of: period.component, for: now)!.start
+        func boundary(_ offset: Int) -> Date {
+            calendar.date(byAdding: period.component, value: offset - page * count, to: current)!
+        }
+        start = boundary(1 - count)
+        end = page == 0 ? now : boundary(1)
+        starts = ((1 - count)...0).map(boundary)
+    }
+
+    func workoutReadings(for metric: WorkoutZoneMetric, workouts: [WorkoutZoneRecord]) -> [TrendReading] {
+        // A workout crossing a boundary makes only the affected periods unreadable.
+        zip(starts, starts.dropFirst() + [end]).map { start, finish in
+            let period = DateInterval(start: start, end: finish)
+            let minutes = try? WorkoutZoneTotals.minutes(metric, records: workouts, period: period)
+            return TrendReading(start: start, value: minutes)
+        }
+    }
+
+    func readings(valueAt: (Date) throws -> Double?) rethrows -> [TrendReading] {
+        try starts.map { TrendReading(start: $0, value: try valueAt($0)) }
     }
 }

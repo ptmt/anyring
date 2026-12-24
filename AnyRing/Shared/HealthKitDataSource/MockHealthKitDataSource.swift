@@ -22,6 +22,19 @@ final class MockHealthKitDataSource: HealthKitDataSource {
         #endif
     }
 
+    func fetchHistory(for metric: HealthKitProvider.HealthKitConfiguration, in window: TrendWindow) async throws -> [TrendReading] {
+        if ProcessInfo.processInfo.arguments.contains("--empty-history") {
+            return window.readings { _ in nil }
+        }
+        let samples: [Double?] = [62, 73, 64, 81, nil, 69, 73, 87, 71, 84, 95, 78, 93, 110]
+        return zip(window.starts, samples.suffix(window.starts.count)).map { date, sample in
+            let days = Calendar.current.dateInterval(of: window.period.component, for: date)!
+            let count = Calendar.current.dateComponents([.day], from: days.start, to: days.end).day!
+            let scale = metric.sampleType == .stepCount ? 100.0 : 10.0
+            return TrendReading(start: date, value: sample.map { metric.aggregation == .sum ? $0 * scale * Double(count) : $0 })
+        }
+    }
+
     func fetchStatistics(withStart: Date, to: Date, ofType sampleType: HKSampleType,
                          unit: HKUnit, aggregation: Aggregation) async throws -> Double {
         try Task.checkCancellation()

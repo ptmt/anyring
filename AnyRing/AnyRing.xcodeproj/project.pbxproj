@@ -81,7 +81,9 @@
 		24AA54BF258E16DB002CD4A6 /* RIng.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24AA54BE258E16DB002CD4A6 /* RIng.swift */; };
 		24AA54C0258E16DB002CD4A6 /* RIng.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24AA54BE258E16DB002CD4A6 /* RIng.swift */; };
 		24AA54C8258E56E6002CD4A6 /* RingDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24AA54C7258E56E6002CD4A6 /* RingDashboard.swift */; };
+		F184ED08258E56E6002CD4A6 /* TrendsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F184ED07258E56E6002CD4A6 /* TrendsView.swift */; };
 		24AA54C9258E56E6002CD4A6 /* RingDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24AA54C7258E56E6002CD4A6 /* RingDashboard.swift */; };
+		F184ED09258E56E6002CD4A6 /* TrendsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F184ED07258E56E6002CD4A6 /* TrendsView.swift */; };
 		24AA54D7258F420E002CD4A6 /* HealthKitDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24AA54D6258F420E002CD4A6 /* HealthKitDataSource.swift */; };
 		24AA54D8258F420E002CD4A6 /* HealthKitDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24AA54D6258F420E002CD4A6 /* HealthKitDataSource.swift */; };
 		24AA54E6258F6925002CD4A6 /* MockHealthKitDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24AA54E5258F6925002CD4A6 /* MockHealthKitDataSource.swift */; };
@@ -330,6 +332,7 @@
 		24AA54B5258E0D39002CD4A6 /* MainScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainScreen.swift; sourceTree = "<group>"; };
 		24AA54BE258E16DB002CD4A6 /* RIng.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RIng.swift; sourceTree = "<group>"; };
 		24AA54C7258E56E6002CD4A6 /* RingDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingDashboard.swift; sourceTree = "<group>"; };
+		F184ED07258E56E6002CD4A6 /* TrendsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrendsView.swift; sourceTree = "<group>"; };
 		24AA54D6258F420E002CD4A6 /* HealthKitDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitDataSource.swift; sourceTree = "<group>"; };
 		24AA54E5258F6925002CD4A6 /* MockHealthKitDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockHealthKitDataSource.swift; sourceTree = "<group>"; };
 		24AA54EE258F6AFF002CD4A6 /* RingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingViewModel.swift; sourceTree = "<group>"; };
@@ -592,6 +595,7 @@
 				246396B0258D21E200866E74 /* ContentView.swift */,
 				241C7769259E260400968D25 /* AggregationSelector.swift */,
 				24AA54C7258E56E6002CD4A6 /* RingDashboard.swift */,
+				F184ED07258E56E6002CD4A6 /* TrendsView.swift */,
 				24D279FE2593B4B300F9F0AB /* RingConfigurationView.swift */,
 				24AA54B5258E0D39002CD4A6 /* MainScreen.swift */,
 				247861AA259A5B8300E4F1C2 /* TemplateView.swift */,
@@ -1006,6 +1010,7 @@
 				24D27A1C2594D8D400F9F0AB /* ConfigurationPersistence.swift in Sources */,
 				24AA54BF258E16DB002CD4A6 /* RIng.swift in Sources */,
 				24AA54C8258E56E6002CD4A6 /* RingDashboard.swift in Sources */,
+				F184ED08258E56E6002CD4A6 /* TrendsView.swift in Sources */,
 				24AA55132590D74A002CD4A6 /* HealthKitProvider.swift in Sources */,
 				243083B525A8531700B0035B /* Rectangular.swift in Sources */,
 				241C770F259DDA7800968D25 /* CodableColor.swift in Sources */,
@@ -1052,6 +1057,7 @@
 				24D27A1D2594D8D400F9F0AB /* ConfigurationPersistence.swift in Sources */,
 				24AA54C0258E16DB002CD4A6 /* RIng.swift in Sources */,
 				24AA54C9258E56E6002CD4A6 /* RingDashboard.swift in Sources */,
+				F184ED09258E56E6002CD4A6 /* TrendsView.swift in Sources */,
 				24AA55142590D74A002CD4A6 /* HealthKitProvider.swift in Sources */,
 				243083B625A8531700B0035B /* Rectangular.swift in Sources */,
 				241C7710259DDA7800968D25 /* CodableColor.swift in Sources */,

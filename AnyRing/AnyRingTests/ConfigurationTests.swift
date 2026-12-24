@@ -241,6 +241,53 @@ final class WidgetRenderingTests: XCTestCase {
 
 @Suite @MainActor
 struct ConfigurationTests {
+    @Test func historyUsesLocalCalendarBoundariesAndContiguousPages() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Berlin"))
+        calendar.firstWeekday = 2
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 3, day: 31, hour: 13)))
+        for period in TrendPeriod.allCases {
+            let latest = TrendWindow(period: period, page: 0, now: now, calendar: calendar)
+            let older = TrendWindow(period: period, page: 1, now: now, calendar: calendar)
+            #expect(older.end == latest.start)
+            #expect(latest.end == now)
+            #expect(latest.starts.count == (period == .days ? 14 : 12))
+            let dates = older.starts + latest.starts
+            for (start, next) in zip(dates, dates.dropFirst()) {
+                #expect(calendar.startOfDay(for: start) == start)
+                #expect(calendar.date(byAdding: period.interval, to: start) == next)
+                if period == .weeks { #expect(calendar.component(.weekday, from: start) == 2) }
+                if period == .months { #expect(calendar.component(.day, from: start) == 1) }
+            }
+        }
+    }
+
+    @Test func historyPreservesMissingPeriodsAndRecordedZero() {
+        let window = TrendWindow(period: .weeks, page: 0)
+        let readings = window.readings { date in
+            if date == window.start { return 0 }
+            if date == window.starts.last { return 5 }
+            return nil
+        }
+        #expect(readings.map(\.start) == window.starts)
+        #expect(readings.first?.value == 0)
+        #expect(readings[1].value == nil)
+        #expect(readings.last?.value == 5)
+        #expect(readings.compactMap(\.value) == [0, 5])
+    }
+
+    @Test func workoutHistoryKeepsGapsAndSkipsCrossBoundaryTotals() {
+        let window = TrendWindow(period: .days, page: 0)
+        let records = [window.start, window.starts[2].addingTimeInterval(-300)].map { date in
+            WorkoutZoneRecord(id: UUID().uuidString, start: date, end: date.addingTimeInterval(600),
+                              activeDuration: 600, configurationIndices: Array(0...4),
+                              durations: [0: 60, 1: 120, 2: 180, 3: 60, 4: 180])
+        }
+        let readings = window.workoutReadings(for: .combinedZones2And3, workouts: records)
+        #expect(readings.first?.value == 5)
+        #expect(readings.dropFirst().allSatisfy { $0.value == nil })
+    }
+
     @Test func savedConfigurationsKeepCompleteLegacySettingsWithoutReplacingCurrent() throws {
         let defaults = UserDefaults(suiteName: "AnyRingTemplates.\(UUID().uuidString)")!
         var original = UserDefaultsConfigurationPersistence.defaultConfig

@@ -850,6 +850,55 @@ final class Tests_iOS: XCTestCase {
         capture(app, name: "Workout zones restored")
     }
     @MainActor
+    func testBrowseMetricTrends() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing"]
+        app.launch()
+        let trends = app.buttons["metric.0"]
+        guard trends.waitForExistence(timeout: 8) else { return XCTFail("Missing metric button") }
+        capture(app, name: "Metric cards")
+        trends.tap()
+        let period = app.segmentedControls["trendPeriod"]
+        XCTAssertTrue(period.waitForExistence(timeout: 5))
+        let value = app.staticTexts["trendValue"]
+        XCTAssertTrue(value.waitForExistence(timeout: 5))
+        XCTAssertEqual(value.label, "110 ms")
+        XCTAssertFalse(app.staticTexts["trendChange"].exists)
+        capture(app, name: "Daily HRV")
+        let chart = app.descendants(matching: .any)["trendChart"].firstMatch
+        chart.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.8)).tap()
+        XCTAssertEqual(value.label, "62 ms")
+        app.buttons["reading.12"].tap()
+        XCTAssertEqual(value.label, "93 ms")
+        XCTAssertTrue(app.staticTexts["trendChange"].label.contains("+15 ms"))
+        period.buttons["Weeks"].tap()
+        XCTAssertTrue(app.buttons["reading.11"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["reading.12"].exists)
+        app.buttons["earlierTrends"].tap()
+        XCTAssertTrue(app.buttons["laterTrends"].isEnabled)
+        app.buttons["Latest"].tap()
+        XCTAssertFalse(app.buttons["laterTrends"].isEnabled)
+        period.buttons["Months"].tap()
+        app.buttons["trendMetric"].tap()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Step count'")).firstMatch.tap()
+        XCTAssertTrue(value.label.contains("steps"))
+        capture(app, name: "Monthly steps")
+    }
+
+    @MainActor
+    func testEmptyHistoryKeepsDateNavigation() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing", "--empty-history"]
+        app.launch()
+        let trends = app.buttons["metric.1"]
+        XCTAssertTrue(trends.waitForExistence(timeout: 8))
+        trends.tap()
+        XCTAssertTrue(app.staticTexts["No Readings"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["trendValue"].exists)
+        XCTAssertTrue(app.buttons["earlierTrends"].isEnabled)
+    }
+
+    @MainActor
     func testWidgetLinkOpensFirstRingAndUnknownRingDoesNotNavigate() {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing"]

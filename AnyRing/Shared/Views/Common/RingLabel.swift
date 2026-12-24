@@ -18,6 +18,7 @@ struct RingLabel: View {
 struct RingDashboardLegend: View {
     @ObservedObject var ring: RingViewModel
     var showsInformation = false
+    var showTrends: ((RingID) -> Void)?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     #if os(iOS)
     @State private var informationPresented = false
@@ -26,7 +27,16 @@ struct RingDashboardLegend: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 0) {
-            summary.frame(maxWidth: .infinity, alignment: .leading)
+            if let showTrends {
+                Button { showTrends(ring.configuration.ring) } label: {
+                    summary.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Shows daily, weekly and monthly trends")
+                .accessibilityIdentifier("metric.\(ring.configuration.ring.rawValue)")
+            } else {
+                summary.frame(maxWidth: .infinity, alignment: .leading)
+            }
             #if os(iOS)
             if showsInformation && ring.needsReadingInformation {
                 Button { informationPresented = true } label: {
@@ -56,8 +66,14 @@ struct RingDashboardLegend: View {
     private var summary: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Circle().fill(ring.configuration.appearance.mainColor.color).frame(width: 6, height: 6)
-                    .accessibilityHidden(true)
+                if showTrends != nil {
+                    Image(systemName: "chart.xyaxis.line").font(.caption2.weight(.semibold))
+                        .foregroundStyle(ring.configuration.appearance.mainColor.color)
+                        .accessibilityHidden(true)
+                } else {
+                    Circle().fill(ring.configuration.appearance.mainColor.color).frame(width: 6, height: 6)
+                        .accessibilityHidden(true)
+                }
                 Text(ring.name).font(.caption).foregroundStyle(.primary)
             }
             if showsInformation && dynamicTypeSize.isAccessibilitySize {

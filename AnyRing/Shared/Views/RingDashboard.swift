@@ -132,6 +132,7 @@ struct RingDashboard: View {
     var updatePeriod: ((Int) -> Void)?
     var refresh: () -> Void = {}
     var showsMetricInformation = false
+    var showTrends: ((RingID) -> Void)?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -143,9 +144,9 @@ struct RingDashboard: View {
 
     private var legend: some View {
         VStack(alignment: .leading, spacing: 12) {
-            RingDashboardLegend(ring: ring1, showsInformation: showsMetricInformation)
-            RingDashboardLegend(ring: ring2, showsInformation: showsMetricInformation)
-            RingDashboardLegend(ring: ring3, showsInformation: showsMetricInformation)
+            RingDashboardLegend(ring: ring1, showsInformation: showsMetricInformation, showTrends: showTrends)
+            RingDashboardLegend(ring: ring2, showsInformation: showsMetricInformation, showTrends: showTrends)
+            RingDashboardLegend(ring: ring3, showsInformation: showsMetricInformation, showTrends: showTrends)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 
