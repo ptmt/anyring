@@ -24,8 +24,8 @@ jobs:
   build:
     name: Build iOS
     runs-on: xcode-27
-    # Full Debug UI plus full Release render/provider/UI gates need separate build time.
-    timeout-minutes: 50
+    # Allow for simulator startup and both Debug and Release test runs on slower hosts.
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

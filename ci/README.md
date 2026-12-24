@@ -9,6 +9,10 @@ It uses native `xcodebuild` signing and upload; Fastlane is not required.
 | Pull request or push to `main` | Check the signing configuration logic, build for the simulator, and archive Release without signing |
 | Actions → iOS → Run workflow on `main` | Run the build checks and tests; select `publish` to sign all four bundles and upload with the version from the Xcode project |
 
+The build job has 100 minutes for configuration checks, simulator and archive
+builds, and Debug and Release tests. Signing and upload run in a separate job
+with a 40-minute timeout.
+
 The build number is `<run number>.<run attempt>`. Uploads are serialized and are
 never cancelled by a newer upload. The upload job uses the `testflight` GitHub
 environment, restricted to `main`; pull requests never receive signing credentials.
