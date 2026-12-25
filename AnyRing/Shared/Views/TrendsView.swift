@@ -4,7 +4,11 @@ import SwiftUI
 struct TrendsView: View {
     let rings: RingWrapper<RingViewModel>
     let dataSource: any HealthKitDataSource
+    #if os(iOS)
+    @Binding var selectedRing: RingID
+    #else
     @State var selectedRing: RingID
+    #endif
     @State private var period = TrendPeriod.days
     @State private var page = 0
     @State private var now = Date.now
@@ -13,6 +17,8 @@ struct TrendsView: View {
 
     private struct Request: Hashable {
         let ring: RingID
+        let params: HealthKitProvider.HealthKitConfiguration?
+        let workout: WorkoutZoneMetric?
         let period: TrendPeriod
         let page: Int
         let now: Date
@@ -21,7 +27,9 @@ struct TrendsView: View {
     var body: some View {
         let ring = rings.list[selectedRing.rawValue]
         let window = TrendWindow(period: period, page: page, now: now)
-        let request = Request(ring: selectedRing, period: period, page: page, now: now)
+        let config = ring.configuration as? HealthKitProvider.Configuration
+        let request = Request(ring: selectedRing, params: config?.healthKitParams,
+                              workout: config?.workoutMetric, period: period, page: page, now: now)
         List {
             Section {
                 Picker("Metric", selection: $selectedRing) {
@@ -40,12 +48,12 @@ struct TrendsView: View {
                 .onChange(of: period) { page = 0 }
                 dateNavigation(window)
             }
-            if let config = ring.configuration as? HealthKitProvider.Configuration {
+            if let config {
                 results(for: config, request: request)
             }
         }
         .task(id: request) {
-            guard let config = ring.configuration as? HealthKitProvider.Configuration else { return }
+            guard let config else { return }
             do {
                 let readings = try await dataSource.history(for: config, in: window)
                 try Task.checkCancellation()

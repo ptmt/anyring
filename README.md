@@ -6,7 +6,7 @@ The app called AnyRing, but Apple Review folks said after a while it's no longer
 
 ## Metric trends
 
-On iPhone, tap a metric on the dashboard to open **Trends**. Switch between your three rings and choose **Days**, **Weeks**, or **Months**. Each page covers 14 days, 12 calendar weeks, or 12 calendar months. Use the arrows to browse older readings and **Latest** to return. Tap a bar or a history row to see its value.
+On iPhone, open **Trends** in the bottom tab bar, or tap a metric in **Rings** to open its chart. Switching tabs keeps the selected grouping. Switch between your three rings and choose **Days**, **Weeks**, or **Months**. Each page covers 14 days, 12 calendar weeks, or 12 calendar months. Use the arrows to browse older readings and **Latest** to return. Tap a bar or a history row to see its value.
 
 Each period uses the ring’s aggregation and units, such as total steps or maximum HRV. Select a completed period to see the change from the preceding one when both have readings on the page. The current period is marked **so far**. Gaps mean Apple Health returned no readable samples for that period. Browsing history leaves your tracking period and goals unchanged.
 

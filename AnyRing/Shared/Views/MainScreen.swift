@@ -2,7 +2,10 @@ import SwiftUI
 
 struct MainScreen: View {
     let rings: RingWrapper<RingViewModel>
+    let showTrends: (RingID) -> Void
+    #if !os(iOS)
     @State private var trendRing: RingID?
+    #endif
     @EnvironmentObject private var viewModel: AnyRingViewModel
     #if os(iOS)
     @EnvironmentObject private var connectivity: WatchConnectivityCoordinator
@@ -14,7 +17,13 @@ struct MainScreen: View {
                 RingDashboard(size: 250, ring1: rings.first, ring2: rings.second,
                               ring3: rings.third, days: viewModel.globalConfig.days, shape: viewModel.globalConfig.shape,
                               updatePeriod: viewModel.updatePeriod, refresh: viewModel.refresh,
-                              showsMetricInformation: metricInformationAvailable, showTrends: { trendRing = $0 })
+                              showsMetricInformation: metricInformationAvailable, showTrends: { id in
+                                  #if os(iOS)
+                                  showTrends(id)
+                                  #else
+                                  trendRing = id
+                                  #endif
+                              })
                     .padding(.vertical, 8)
                 #if os(iOS)
                 SavedConfigurationsView()
@@ -66,9 +75,11 @@ struct MainScreen: View {
             #endif
         }
         .formStyle(.grouped)
+        #if !os(iOS)
         .navigationDestination(item: $trendRing) { id in
             TrendsView(rings: rings, dataSource: viewModel.dataSource, selectedRing: id)
         }
+        #endif
         #if targetEnvironment(simulator)
         .overlay(alignment: .bottomLeading) {
             if ProcessInfo.processInfo.arguments.contains("--ui-testing"),

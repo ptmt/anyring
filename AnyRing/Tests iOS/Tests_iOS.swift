@@ -850,6 +850,33 @@ final class Tests_iOS: XCTestCase {
         capture(app, name: "Workout zones restored")
     }
     @MainActor
+    func testTrendsTabAndMetricShortcut() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing"]
+        app.launch()
+        let tabs = app.tabBars.firstMatch
+        let rings = tabs.buttons["Rings"]
+        let trends = tabs.buttons["Trends"]
+        guard trends.waitForExistence(timeout: 8) else { return XCTFail("Missing Trends tab") }
+        XCTAssertTrue(rings.isSelected)
+        trends.tap()
+        let period = app.segmentedControls["trendPeriod"]
+        XCTAssertTrue(period.waitForExistence(timeout: 5))
+        period.buttons["Weeks"].tap()
+        rings.tap()
+        app.buttons["metric.1"].tap()
+        XCTAssertTrue(trends.isSelected)
+        XCTAssertTrue(period.buttons["Weeks"].isSelected)
+        let value = app.staticTexts["trendValue"]
+        XCTAssertTrue(value.waitForExistence(timeout: 5))
+        XCTAssertTrue(value.label.contains("steps"), value.label)
+        rings.tap()
+        app.buttons["metric.0"].tap()
+        XCTAssertTrue(value.waitForExistence(timeout: 5))
+        XCTAssertTrue(value.label.contains("ms"), value.label)
+    }
+
+    @MainActor
     func testBrowseMetricTrends() {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing"]
