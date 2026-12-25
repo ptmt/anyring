@@ -1,7 +1,7 @@
 # CI and TestFlight
 
 The [iOS workflow](../.github/workflows/testflight.yml) runs on GitHub's `xcode-27`
-runner with Xcode 27.2; the Swift compiler in Xcode 26.6 crashes on this project.
+runner with Xcode 27.3. The Swift compiler in Xcode 26.6 crashes on this project.
 It uses native `xcodebuild` signing and upload; Fastlane is not required.
 
 | Trigger | Result |
@@ -10,7 +10,10 @@ It uses native `xcodebuild` signing and upload; Fastlane is not required.
 | Actions → iOS → Run workflow on `main` | Run the build checks and tests; select `publish` to sign all four bundles and upload with the version from the Xcode project |
 
 The build job has 100 minutes for configuration checks, simulator and archive
-builds, and Debug and Release tests. Signing and upload run in a separate job
+builds, and Debug and Release tests. Debug app and widget tests run separately
+from UI tests. Each test step uses one iPhone 18 Pro simulator on the latest
+installed iOS runtime, with parallel testing disabled to avoid competing
+simulator clones. Signing and upload run in a separate job
 with a 40-minute timeout.
 
 The build number is `<run number>.<run attempt>`. Uploads are serialized and are
