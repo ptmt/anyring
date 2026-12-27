@@ -45,7 +45,11 @@ struct SelectProviderScreen: View {
                 .accessibilityAddTraits(provider.name == selected ? .isSelected : [])
             }
         }
+        #if os(iOS)
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search health metrics")
+        #else
         .searchable(text: $searchText, prompt: "Search health metrics")
+        #endif
         .navigationTitle("Health Metrics")
     }
 }

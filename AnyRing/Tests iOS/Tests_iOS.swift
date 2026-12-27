@@ -979,6 +979,7 @@ final class Tests_iOS: XCTestCase {
         app.buttons["HRV"].tap()
         XCTAssertTrue(app.navigationBars["Health Metrics"].waitForExistence(timeout: 5))
         let search = app.searchFields.firstMatch
+        guard search.waitForExistence(timeout: 5) else { return XCTFail("Missing Health Metrics search field") }
         search.tap()
         search.typeText("Caffeine")
         let metric = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Caffeine'")).firstMatch
