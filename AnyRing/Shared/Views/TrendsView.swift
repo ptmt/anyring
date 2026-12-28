@@ -5,7 +5,7 @@ struct TrendsView: View {
     let rings: RingWrapper<RingViewModel>
     let dataSource: any HealthKitDataSource
     #if os(iOS)
-    @Binding var selectedRing: RingID
+    @Binding var selectedRing: RingID?
     #else
     @State var selectedRing: RingID
     #endif
@@ -13,54 +13,40 @@ struct TrendsView: View {
     @State private var page = 0
     @State private var now = Date.now
     @Environment(\.scenePhase) private var scenePhase
-    @State private var response: (request: Request, result: Result<[TrendReading], Error>)?
-
-    private struct Request: Hashable {
-        let ring: RingID
-        let params: HealthKitProvider.HealthKitConfiguration?
-        let workout: WorkoutZoneMetric?
-        let period: TrendPeriod
-        let page: Int
-        let now: Date
-    }
 
     var body: some View {
-        let ring = rings.list[selectedRing.rawValue]
         let window = TrendWindow(period: period, page: page, now: now)
-        let config = ring.configuration as? HealthKitProvider.Configuration
-        let request = Request(ring: selectedRing, params: config?.healthKitParams,
-                              workout: config?.workoutMetric, period: period, page: page, now: now)
-        List {
-            Section {
-                Picker("Metric", selection: $selectedRing) {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 16) {
+                    VStack(spacing: 12) {
+                        Picker("Group by", selection: $period) {
+                            ForEach(TrendPeriod.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        .accessibilityIdentifier("trendPeriod")
+                        .onChange(of: period) { page = 0 }
+                        dateNavigation(window)
+                    }
+                    .id("controls")
                     ForEach(rings.list, id: \.configuration.ring) { model in
-                        Text("\(model.name) · Ring \(model.configuration.ring.rawValue + 1)")
-                            .tag(model.configuration.ring)
+                        RingTrend(model: model, dataSource: dataSource, window: window, page: page)
+                            .id(model.configuration.ring)
                     }
                 }
-                .pickerStyle(.menu)
-                .accessibilityIdentifier("trendMetric")
-                Picker("Group by", selection: $period) {
-                    ForEach(TrendPeriod.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("trendPeriod")
-                .onChange(of: period) { page = 0 }
-                dateNavigation(window)
+                .padding()
             }
-            if let config {
-                results(for: config, request: request)
+            #if os(iOS)
+            .background(Color(uiColor: .systemGroupedBackground))
+            .onChange(of: selectedRing, initial: true) {
+                guard let target = selectedRing else { return }
+                if target == .first { proxy.scrollTo("controls", anchor: .top) }
+                else { proxy.scrollTo(target, anchor: .top) }
+                selectedRing = nil
             }
-        }
-        .task(id: request) {
-            guard let config else { return }
-            do {
-                let readings = try await dataSource.history(for: config, in: window)
-                try Task.checkCancellation()
-                response = (request, .success(readings))
-            } catch {
-                if !Task.isCancelled { response = (request, .failure(error)) }
-            }
+            #else
+            .onAppear { proxy.scrollTo(selectedRing, anchor: .top) }
+            #endif
         }
         .navigationTitle("Trends")
         #if os(iOS)
@@ -90,31 +76,6 @@ struct TrendsView: View {
         .buttonStyle(.borderless)
     }
 
-    @ViewBuilder
-    private func results(for config: HealthKitProvider.Configuration, request: Request) -> some View {
-        switch response?.request == request ? response?.result : nil {
-        case nil:
-            ProgressView("Loading history").frame(maxWidth: .infinity)
-        case .failure(let error):
-            ContentUnavailableView {
-                Label("Couldn’t Load History", systemImage: "exclamationmark.triangle")
-            } description: {
-                Text(error.localizedDescription)
-            } actions: {
-                Button("Try Again") { now = .now }
-            }
-        case .success(let readings):
-            if let latest = readings.lastIndex(where: { $0.value != nil }) {
-                TrendChart(config: config, period: period, readings: readings,
-                           isLatestPage: page == 0, latest: latest)
-                    .id(request)
-            } else {
-                ContentUnavailableView("No Readings", systemImage: "chart.xyaxis.line",
-                    description: Text("Try a different date range or check access to \(config.name) in Apple Health."))
-            }
-        }
-    }
-
     private func rangeLabel(_ window: TrendWindow) -> String {
         let last = page == 0 ? window.end : window.end.addingTimeInterval(-1)
         if window.period == .months {
@@ -122,6 +83,79 @@ struct TrendsView: View {
         }
         return (window.start..<last).formatted(.interval.day().month(.abbreviated).year())
     }
+}
+
+private struct RingTrend: View {
+    @ObservedObject var model: RingViewModel
+    let dataSource: any HealthKitDataSource
+    let window: TrendWindow
+    let page: Int
+    @State private var retry = 0
+    @State private var response: (request: Request, result: Result<[TrendReading], Error>)?
+
+    private struct Request: Hashable {
+        let ring: RingID
+        let params: HealthKitProvider.HealthKitConfiguration?
+        let workout: WorkoutZoneMetric?
+        let period: TrendPeriod
+        let page: Int
+        let end: Date
+        let retry: Int
+    }
+
+    var body: some View {
+        if let config = model.configuration as? HealthKitProvider.Configuration {
+            let request = Request(ring: config.ring, params: config.healthKitParams,
+                                  workout: config.workoutMetric, period: window.period,
+                                  page: page, end: window.end, retry: retry)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Circle().fill(config.appearance.mainColor.color).frame(width: 10, height: 10)
+                    Text(model.name).font(.headline)
+                }
+                results(for: config, request: request)
+            }
+            .frame(maxWidth: .infinity, minHeight: 260, alignment: .topLeading)
+            .padding()
+            .background(.background, in: RoundedRectangle(cornerRadius: 20))
+            .task(id: request) {
+                do {
+                    let readings = try await dataSource.history(for: config, in: window)
+                    try Task.checkCancellation()
+                    response = (request, .success(readings))
+                } catch {
+                    if !Task.isCancelled { response = (request, .failure(error)) }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func results(for config: HealthKitProvider.Configuration, request: Request) -> some View {
+        switch response?.request == request ? response?.result : nil {
+        case nil:
+            ProgressView("Loading trend").frame(maxWidth: .infinity)
+        case .failure(let error):
+            ContentUnavailableView {
+                Label("Couldn’t Load Trend", systemImage: "exclamationmark.triangle")
+            } description: {
+                Text(error.localizedDescription)
+            } actions: {
+                Button("Try Again") { retry += 1 }
+            }
+        case .success(let readings):
+            if let latest = readings.lastIndex(where: { $0.value != nil }) {
+                TrendChart(config: config, period: window.period, readings: readings,
+                           isLatestPage: page == 0, latest: latest)
+                    .id(request)
+            } else {
+                ContentUnavailableView("No Readings", systemImage: "chart.xyaxis.line",
+                    description: Text("Try a different date range or check access to \(config.name) in Apple Health."))
+                    .accessibilityIdentifier("emptyTrend.\(config.ring.rawValue)")
+            }
+        }
+    }
+
 }
 
 private struct TrendChart: View {
@@ -147,36 +181,20 @@ private struct TrendChart: View {
     }
 
     var body: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("\(aggregation) · \(label(selected))")
-                    .font(.subheadline).foregroundStyle(.secondary)
-                HStack(alignment: .firstTextBaseline) {
-                    Text(value(selected)).font(.title.bold()).monospacedDigit()
-                        .accessibilityIdentifier("trendValue")
-                    if let change {
-                        Spacer()
-                        Text(change).font(.caption).foregroundStyle(.secondary)
-                            .multilineTextAlignment(.trailing)
-                            .accessibilityIdentifier("trendChange")
-                    }
+        VStack(alignment: .leading, spacing: 10) {
+            Text("\(aggregation) · \(label(selected))")
+                .font(.subheadline).foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline) {
+                Text(value(selected)).font(.title.bold()).monospacedDigit()
+                    .accessibilityIdentifier("trendValue.\(config.ring.rawValue)")
+                if let change {
+                    Spacer()
+                    Text(change).font(.caption).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.trailing)
+                        .accessibilityIdentifier("trendChange.\(config.ring.rawValue)")
                 }
-                chart.frame(height: 200).accessibilityIdentifier("trendChart")
             }
-            .padding(.vertical, 8)
-        }
-        Section("History") {
-            ForEach(readings.indices.reversed(), id: \.self) { index in
-                Button { selectedDate = readings[index].start } label: {
-                    LabeledContent(label(index), value: value(index))
-                        .monospacedDigit()
-                        .fontWeight(index == selected ? .semibold : .regular)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(index == selected ? .isSelected : [])
-                .accessibilityIdentifier("reading.\(index)")
-            }
+            chart.frame(height: 164).accessibilityIdentifier("trendChart.\(config.ring.rawValue)")
         }
     }
 

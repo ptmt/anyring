@@ -866,14 +866,15 @@ final class Tests_iOS: XCTestCase {
         rings.tap()
         app.buttons["metric.1"].tap()
         XCTAssertTrue(trends.isSelected)
-        XCTAssertTrue(period.buttons["Weeks"].isSelected)
-        let value = app.staticTexts["trendValue"]
-        XCTAssertTrue(value.waitForExistence(timeout: 5))
-        XCTAssertTrue(value.label.contains("steps"), value.label)
+        let steps = app.staticTexts["trendValue.1"]
+        XCTAssertTrue(steps.waitForExistence(timeout: 5))
+        XCTAssertTrue(steps.isHittable && steps.label.contains("steps"))
         rings.tap()
         app.buttons["metric.0"].tap()
+        XCTAssertTrue(period.buttons["Weeks"].isSelected)
+        let value = app.staticTexts["trendValue.0"]
         XCTAssertTrue(value.waitForExistence(timeout: 5))
-        XCTAssertTrue(value.label.contains("ms"), value.label)
+        XCTAssertTrue(value.isHittable && value.label.contains("ms"))
     }
 
     @MainActor
@@ -887,28 +888,32 @@ final class Tests_iOS: XCTestCase {
         trends.tap()
         let period = app.segmentedControls["trendPeriod"]
         XCTAssertTrue(period.waitForExistence(timeout: 5))
-        let value = app.staticTexts["trendValue"]
+        let value = app.staticTexts["trendValue.0"]
         XCTAssertTrue(value.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["trendMetric"].exists)
+        XCTAssertFalse(app.staticTexts["History"].exists)
         XCTAssertEqual(value.label, "110 ms")
-        XCTAssertFalse(app.staticTexts["trendChange"].exists)
+        XCTAssertFalse(app.staticTexts["trendChange.0"].exists)
         capture(app, name: "Daily HRV")
-        let chart = app.descendants(matching: .any)["trendChart"].firstMatch
+        let chart = app.descendants(matching: .any)["trendChart.0"].firstMatch
         chart.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.8)).tap()
         XCTAssertEqual(value.label, "62 ms")
-        app.buttons["reading.12"].tap()
-        XCTAssertEqual(value.label, "93 ms")
-        XCTAssertTrue(app.staticTexts["trendChange"].label.contains("+15 ms"))
+        let steps = app.staticTexts["trendValue.1"]
+        XCTAssertTrue(steps.waitForExistence(timeout: 5))
+        XCTAssertTrue(steps.label.contains("steps"))
+        XCTAssertLessThan(value.frame.minY, steps.frame.minY)
         period.buttons["Weeks"].tap()
-        XCTAssertTrue(app.buttons["reading.11"].waitForExistence(timeout: 3))
-        XCTAssertFalse(app.buttons["reading.12"].exists)
+        XCTAssertTrue(period.buttons["Weeks"].isSelected)
         app.buttons["earlierTrends"].tap()
         XCTAssertTrue(app.buttons["laterTrends"].isEnabled)
         app.buttons["Latest"].tap()
         XCTAssertFalse(app.buttons["laterTrends"].isEnabled)
         period.buttons["Months"].tap()
-        app.buttons["trendMetric"].tap()
-        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Step count'")).firstMatch.tap()
-        XCTAssertTrue(value.label.contains("steps"))
+        app.swipeUp()
+        let third = app.staticTexts["trendValue.2"]
+        XCTAssertTrue(third.waitForExistence(timeout: 5))
+        XCTAssertTrue(third.isHittable)
+        XCTAssertLessThan(steps.frame.minY, third.frame.minY)
         capture(app, name: "Monthly steps")
     }
 
@@ -920,8 +925,9 @@ final class Tests_iOS: XCTestCase {
         let trends = app.buttons["metric.1"]
         XCTAssertTrue(trends.waitForExistence(timeout: 8))
         trends.tap()
-        XCTAssertTrue(app.staticTexts["No Readings"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["trendValue"].exists)
+        XCTAssertTrue(app.staticTexts["No Readings"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["trendValue.1"].exists)
+        app.swipeDown()
         XCTAssertTrue(app.buttons["earlierTrends"].isEnabled)
     }
 

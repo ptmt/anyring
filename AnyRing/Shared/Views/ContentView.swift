@@ -10,7 +10,7 @@ struct ContentView: View {
     #if os(iOS)
     private enum SectionTab { case rings, trends }
     @State private var tab = SectionTab.rings
-    @State private var trendRing = RingID.first
+    @State private var trendRing: RingID?
     #endif
 
     var body: some View {
