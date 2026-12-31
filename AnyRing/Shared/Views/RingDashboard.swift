@@ -139,6 +139,7 @@ struct RingDashboard: View {
     private func graphic(_ dimension: CGFloat) -> some View {
         TripleRingView(size: dimension, ring1: ring1.snapshot(), ring2: ring2.snapshot(),
                        ring3: ring3.snapshot(), shape: shape)
+            .equatable()
             .accessibilityHidden(true)
     }
 

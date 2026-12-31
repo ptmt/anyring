@@ -6,7 +6,7 @@ The app called AnyRing, but Apple Review folks said after a while it's no longer
 
 ## Metric trends
 
-On iPhone, open **Trends** in the bottom tab bar, or tap a metric in **Rings** to open its chart. Switching tabs keeps the selected grouping. All three charts appear in ring order. Choose **Days**, **Weeks**, or **Months** for all of them. Each page covers 14 days, 12 calendar weeks, or 12 calendar months. Use the arrows to browse older readings and **Latest** to return. Tap a bar to see its value.
+On iPhone, open **Trends** in the bottom tab bar, or tap a metric in **Rings** to open its chart. Switching tabs keeps the selected grouping. All three charts appear in ring order. Choose **Days**, **Weeks**, or **Months** for all of them. Each page covers 14 days, 12 calendar weeks, or 12 calendar months. Use the arrows to browse older readings and **Latest** to return. Tap a bar to see its value. When the app refreshes the same date range, Trends keeps your selection.
 
 Each period uses the ring’s aggregation and units, such as total steps or maximum HRV. Select a completed period to see the change from the preceding one when both have readings on the page. The current period is marked **so far**. Gaps mean Apple Health returned no readable samples for that period. Browsing history leaves your tracking period and goals unchanged.
 
@@ -14,7 +14,7 @@ Each period uses the ring’s aggregation and units, such as total steps or maxi
 
 Choose a shape under **Visualization → Shape**. Rounded squares are the default; circles, squircles, capsules, triangles, diamonds, pentagons, hexagons, stars, hearts, and sharp squares are also available. The chosen shape persists and syncs to the Watch and widgets. The **Color Palettes** section previews each palette in the selected shape.
 
-Rings sweep in on appearance and animate health-value changes from their current displayed value. A display timeline redraws the stroke, gradient, and shaded tip together, then stops when the animation finishes. Gradients follow contour distance without segment seams; progress beyond 100% keeps a full ring with the tip advancing through another lap. Glow stays around the tube and tip, leaving the center clear. Reduce Motion and widget/palette previews show the final state immediately.
+Rings sweep in on first appearance and animate health-value changes from their current displayed value. Returning to the dashboard keeps the rings in place. A display timeline redraws the stroke, gradient, and shaded tip together, then stops when the animation finishes. Gradients follow contour distance without segment seams; progress beyond 100% keeps a full ring with the tip advancing through another lap. Glow stays around the tube and tip, leaving the center clear. Reduce Motion and widget/palette previews show the final state immediately.
 
 Circular Watch complications and Lock Screen accessories fit the chosen shape inside the system's circular mask, with room for strokes, tips, and glow. Square corners remain visible instead of being cropped by the circle.
 

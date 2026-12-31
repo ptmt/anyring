@@ -14,18 +14,42 @@ struct TrendsView: View {
     @State private var now = Date.now
     @Environment(\.scenePhase) private var scenePhase
 
+    // Refreshing updates the query end time, but the same calendar buckets
+    // should keep their chart and selection.
+    struct PageID: Hashable {
+        let ring: RingID
+        let sample: HKObjectTypeCodable
+        let units: HKUnitCodable
+        let aggregation: Aggregation
+        let workout: WorkoutZoneMetric?
+        let period: TrendPeriod
+        let start: Date
+
+        init(config: HealthKitProvider.Configuration, window: TrendWindow) {
+            ring = config.ring
+            sample = config.healthKitParams.sampleType
+            units = config.healthKitParams.units
+            aggregation = config.healthKitParams.aggregation
+            workout = config.workoutMetric
+            period = window.period
+            start = window.start
+        }
+    }
+
     var body: some View {
         let window = TrendWindow(period: period, page: page, now: now)
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 16) {
                     VStack(spacing: 12) {
-                        Picker("Group by", selection: $period) {
+                        Picker("Group by", selection: Binding(get: { period }, set: {
+                            period = $0
+                            page = 0
+                        })) {
                             ForEach(TrendPeriod.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                         }
                         .pickerStyle(.segmented)
                         .accessibilityIdentifier("trendPeriod")
-                        .onChange(of: period) { page = 0 }
                         dateNavigation(window)
                     }
                     .id("controls")
@@ -91,63 +115,62 @@ private struct RingTrend: View {
     let window: TrendWindow
     let page: Int
     @State private var retry = 0
-    @State private var response: (request: Request, result: Result<[TrendReading], Error>)?
+    @State private var response: (page: TrendsView.PageID, result: Result<[TrendReading], Error>)?
 
-    private struct Request: Hashable {
-        let ring: RingID
-        let params: HealthKitProvider.HealthKitConfiguration?
-        let workout: WorkoutZoneMetric?
-        let period: TrendPeriod
-        let page: Int
+    private struct Request: Equatable {
+        let page: TrendsView.PageID
         let end: Date
         let retry: Int
     }
 
     var body: some View {
         if let config = model.configuration as? HealthKitProvider.Configuration {
-            let request = Request(ring: config.ring, params: config.healthKitParams,
-                                  workout: config.workoutMetric, period: window.period,
-                                  page: page, end: window.end, retry: retry)
+            let pageID = TrendsView.PageID(config: config, window: window)
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Circle().fill(config.appearance.mainColor.color).frame(width: 10, height: 10)
                     Text(model.name).font(.headline)
                 }
-                results(for: config, request: request)
+                results(for: config, pageID: pageID)
             }
             .frame(maxWidth: .infinity, minHeight: 260, alignment: .topLeading)
             .padding()
             .background(.background, in: RoundedRectangle(cornerRadius: 20))
-            .task(id: request) {
+            .task(id: Request(page: pageID, end: window.end, retry: retry)) {
                 do {
                     let readings = try await dataSource.history(for: config, in: window)
                     try Task.checkCancellation()
-                    response = (request, .success(readings))
+                    if response?.page == pageID, case .success(let previous) = response?.result,
+                       previous == readings { return }
+                    response = (pageID, .success(readings))
                 } catch {
-                    if !Task.isCancelled { response = (request, .failure(error)) }
+                    if !Task.isCancelled { response = (pageID, .failure(error)) }
                 }
             }
         }
     }
 
     @ViewBuilder
-    private func results(for config: HealthKitProvider.Configuration, request: Request) -> some View {
-        switch response?.request == request ? response?.result : nil {
+    private func results(for config: HealthKitProvider.Configuration, pageID: TrendsView.PageID) -> some View {
+        switch response?.page == pageID ? response?.result : nil {
         case nil:
-            ProgressView("Loading trend").frame(maxWidth: .infinity)
+            TrendLoadingView().id(pageID)
         case .failure(let error):
             ContentUnavailableView {
                 Label("Couldn’t Load Trend", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(error.localizedDescription)
             } actions: {
-                Button("Try Again") { retry += 1 }
+                Button("Try Again") {
+                    response = nil
+                    retry += 1
+                }
             }
         case .success(let readings):
             if let latest = readings.lastIndex(where: { $0.value != nil }) {
                 TrendChart(config: config, period: window.period, readings: readings,
                            isLatestPage: page == 0, latest: latest)
-                    .id(request)
+                    .id(pageID)
             } else {
                 ContentUnavailableView("No Readings", systemImage: "chart.xyaxis.line",
                     description: Text("Try a different date range or check access to \(config.name) in Apple Health."))
@@ -156,6 +179,22 @@ private struct RingTrend: View {
         }
     }
 
+}
+
+private struct TrendLoadingView: View {
+    @State private var visible = false
+
+    var body: some View {
+        ProgressView("Loading trend")
+            .frame(maxWidth: .infinity, minHeight: 200)
+            .opacity(visible ? 1 : 0)
+            .task {
+                // Fast reads should finish without flashing a spinner when switching tabs.
+                do { try await Task.sleep(for: .milliseconds(200)) }
+                catch { return }
+                visible = true
+            }
+    }
 }
 
 private struct TrendChart: View {

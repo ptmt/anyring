@@ -7,7 +7,7 @@ import AppKit
 #endif
 
 /// Portable colors, with a decoder for UIColor archives saved by previous releases.
-struct CodableColor: Codable, Sendable {
+struct CodableColor: Codable, Equatable, Sendable {
     let red: Double
     let green: Double
     let blue: Double

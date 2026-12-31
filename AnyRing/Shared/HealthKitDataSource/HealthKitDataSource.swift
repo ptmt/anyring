@@ -136,7 +136,7 @@ enum TrendPeriod: String, CaseIterable {
     }
 }
 
-struct TrendReading {
+struct TrendReading: Equatable {
     let start: Date
     let value: Double?
 }

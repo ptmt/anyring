@@ -262,6 +262,28 @@ struct ConfigurationTests {
         }
     }
 
+    @Test func trendIdentityTracksTheMetricAndCalendarPageAcrossRefreshes() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let noon = Date(timeIntervalSince1970: 12 * 3600)
+        var config = HealthKitProvider.Configuration(ring: .first, healthKitParams: hrvConfiguration,
+                                                     appearance: RingAppearance(mainColor: CodableColor(.green)))
+        func page(_ period: TrendPeriod = .days, offset: Int = 0, at date: Date) -> TrendsView.PageID {
+            TrendsView.PageID(config: config, window: TrendWindow(period: period, page: offset, now: date, calendar: calendar))
+        }
+        let original = page(at: noon)
+        #expect(page(at: noon.addingTimeInterval(60)) == original)
+        #expect(page(at: noon.addingTimeInterval(12 * 3600)) != original)
+        #expect(page(.weeks, at: noon) != original)
+        #expect(page(offset: 1, at: noon) != original)
+        config.customName = "Recovery"
+        #expect(page(at: noon) == original)
+        config.healthKitParams.aggregation = .avg
+        #expect(page(at: noon) != original)
+        config.healthKitParams = stepCount
+        #expect(page(at: noon) != original)
+    }
+
     @Test func historyPreservesMissingPeriodsAndRecordedZero() {
         let window = TrendWindow(period: .weeks, page: 0)
         let readings = window.readings { date in
@@ -2187,6 +2209,21 @@ struct RingRenderingTests {
         Attachment.record(UIImage(cgImage: try #require(renderer.cgImage)), named: "Synthetic endpoint baseline", as: .png)
     }
 
+    @Test func reappearingDoesNotRestartTheRingSweep() {
+        let now = Date(timeIntervalSince1970: 1000)
+        let initial = RingMotion.transition(from: nil, to: 0, at: now, delay: 0.1)
+        let sweep = RingMotion.transition(from: initial, to: 0.8, at: now.addingTimeInterval(0.05), delay: 0.1)
+        #expect(sweep.start == initial.start)
+        let halfway = sweep.start.addingTimeInterval(sweep.duration / 2)
+        #expect(RingMotion.transition(from: sweep, to: 0.8, at: halfway, delay: 0.1) == sweep)
+        let finished = RingMotion.fixed(0.8)
+        let returned = RingMotion.transition(from: finished, to: 0.8, at: now.addingTimeInterval(3), delay: 0.1)
+        #expect(returned == finished)
+        let updated = RingMotion.transition(from: returned, to: 1.1, at: now.addingTimeInterval(4), delay: 0.1)
+        #expect(updated.from == 0.8)
+        #expect(updated.to == 1.1)
+    }
+
     @Test func motionDrawsIntermediateValuesAndRetargetsWithoutJumping() {
         let start = Date(timeIntervalSince1970: 1_000)
         let sweep = RingMotion(from: 0, to: 1.2, start: start, duration: 1)
@@ -2194,7 +2231,7 @@ struct RingRenderingTests {
         #expect(sweep.value(at: start.addingTimeInterval(0.5)) == 0.6)
         #expect(sweep.value(at: start.addingTimeInterval(1)) == 1.2)
         let halfway = start.addingTimeInterval(0.5)
-        let updated = RingMotion(from: sweep.value(at: halfway), to: 0.3, start: halfway, duration: 0.65)
+        let updated = RingMotion.transition(from: sweep, to: 0.3, at: halfway, delay: 0.1)
         #expect(updated.value(at: halfway) == sweep.value(at: halfway))
         #expect(updated.value(at: halfway.addingTimeInterval(0.3)) < 0.6)
         #expect(updated.value(at: halfway.addingTimeInterval(1)) == 0.3)

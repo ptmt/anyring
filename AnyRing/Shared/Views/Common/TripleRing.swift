@@ -48,7 +48,7 @@ enum RingGlowStyle: String, Codable, CaseIterable, Sendable {
     }
 }
 
-struct RingSnapshot: Codable, Sendable {
+struct RingSnapshot: Codable, Equatable, Sendable {
     let progress: Double
     let mainColor: CodableColor
     var gradient: Bool = false
@@ -432,8 +432,24 @@ struct RingMotion: Equatable, Sendable {
     let start: Date
     let duration: TimeInterval
 
+    var isAnimating: Bool { duration > 0 && from != to }
+
     static func fixed(_ value: Double) -> Self {
         Self(from: value, to: value, start: .distantPast, duration: 0)
+    }
+
+    // Navigation can restart a view's tasks without changing the displayed reading.
+    static func transition(from previous: Self?, to target: Double, at now: Date, delay: TimeInterval) -> Self {
+        guard let previous else {
+            return Self(from: 0, to: target, start: now.addingTimeInterval(delay), duration: 1.15)
+        }
+        guard previous.to != target else { return previous }
+        // A first reading can arrive during the staggered entrance.
+        if now < previous.start {
+            return Self(from: previous.from, to: target, start: previous.start, duration: previous.duration)
+        }
+        let current = previous.value(at: now)
+        return current == target ? .fixed(target) : Self(from: current, to: target, start: now, duration: 0.65)
     }
 
     func value(at date: Date) -> Double {
@@ -450,78 +466,44 @@ struct ShapeProgressView: View {
     let snapshot: RingSnapshot
     let lineWidth: CGFloat
     let kind: RingShape
-    var simplified: Bool
-    var animationDelay: Double
+    var simplified = false
+    var animationDelay: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var motion = RingMotion.fixed(0)
-    @State private var animating = false
-    @State private var targetProgress: Double
-    @State private var ready = false
-
-    init(size: CGFloat, snapshot: RingSnapshot, lineWidth: CGFloat, kind: RingShape,
-         simplified: Bool = false, animationDelay: Double = 0) {
-        self.size = size; self.snapshot = snapshot; self.lineWidth = lineWidth; self.kind = kind
-        self.simplified = simplified; self.animationDelay = animationDelay
-        _targetProgress = State(initialValue: RingProgress(snapshot.progress).value)
-    }
+    @State private var motion: RingMotion?
 
     var body: some View {
-        Group {
-            if simplified || reduceMotion {
-                drawing(progress: RingProgress(snapshot.progress).value)
-            } else {
-                TimelineView(.animation(minimumInterval: 1.0 / 60, paused: !animating)) { timeline in
-                    drawing(progress: motion.value(at: timeline.date))
-                }
+        let target = RingProgress(snapshot.progress).value
+        if simplified {
+            drawing(progress: target)
+        } else {
+            TimelineView(.animation(minimumInterval: 1.0 / 60, paused: motion?.isAnimating != true)) { timeline in
+                drawing(progress: reduceMotion ? target : motion?.value(at: timeline.date) ?? 0)
             }
-        }
-            .task(id: kind) {
-                guard !simplified, !reduceMotion else { ready = true; return }
-                ready = false
-                motion = .fixed(0)
-                animating = false
-                do { try await Task.sleep(for: .seconds(0.07 + animationDelay)) }
-                catch { return }
-                ready = true
-                move(to: targetProgress, duration: 1.15)
-            }
-            .task(id: motion) {
-                guard animating else { return }
-                let remaining = motion.start.addingTimeInterval(motion.duration).timeIntervalSinceNow
-                do { try await Task.sleep(for: .seconds(max(0, remaining))) }
-                catch { return }
-                motion = .fixed(targetProgress)
-                animating = false
-            }
-            .onChange(of: snapshot.progress, initial: true) { _, value in
-                targetProgress = RingProgress(value).value
-                guard ready else { return }
-                move(to: targetProgress, duration: simplified || reduceMotion ? 0 : 0.65)
+            .onChange(of: target, initial: true) { _, value in
+                let next = reduceMotion ? RingMotion.fixed(value) :
+                    RingMotion.transition(from: motion, to: value, at: .now, delay: 0.07 + animationDelay)
+                if motion != next { motion = next }
             }
             .onChange(of: reduceMotion) { _, reduced in
-                if reduced { move(to: targetProgress, duration: 0) }
+                if reduced { motion = .fixed(target) }
             }
+            .task(id: motion) {
+                guard let running = motion, running.isAnimating else { return }
+                let remaining = running.start.addingTimeInterval(running.duration).timeIntervalSinceNow
+                do { try await Task.sleep(for: .seconds(max(0, remaining))) }
+                catch { return }
+                if motion == running { motion = .fixed(running.to) }
+            }
+        }
     }
 
     private func drawing(progress: Double) -> some View {
         RingDrawing(snapshot: snapshot, kind: kind, lineWidth: lineWidth, progress: progress, simplified: simplified)
             .frame(width: size, height: size)
     }
-
-    private func move(to value: Double, duration: TimeInterval) {
-        let now = Date()
-        let current = motion.value(at: now)
-        guard duration > 0, current != value else {
-            motion = .fixed(value)
-            animating = false
-            return
-        }
-        motion = RingMotion(from: current, to: value, start: now, duration: duration)
-        animating = true
-    }
 }
 
-struct TripleRingView: View {
+struct TripleRingView: View, Equatable {
     let size: CGFloat
     let ring1: RingSnapshot
     let ring2: RingSnapshot

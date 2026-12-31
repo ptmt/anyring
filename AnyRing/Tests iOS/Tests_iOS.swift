@@ -918,6 +918,32 @@ final class Tests_iOS: XCTestCase {
     }
 
     @MainActor
+    func testTrendsKeepsSelectionAcrossRefreshAndTabChanges() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-testing"]
+        app.launch()
+        XCTAssertTrue(app.buttons["metric.0"].waitForExistence(timeout: 8))
+        app.buttons["metric.0"].tap()
+        let value = app.staticTexts["trendValue.0"]
+        XCTAssertTrue(value.waitForExistence(timeout: 5))
+        let chart = app.descendants(matching: .any)["trendChart.0"].firstMatch
+        chart.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.8)).tap()
+        XCTAssertEqual(value.label, "62 ms")
+
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        XCTAssertTrue(value.waitForExistence(timeout: 5))
+        XCTAssertEqual(value.label, "62 ms")
+
+        let tabs = app.tabBars.firstMatch
+        tabs.buttons["Rings"].tap()
+        XCTAssertTrue(app.buttons["metric.0"].waitForExistence(timeout: 5))
+        tabs.buttons["Trends"].tap()
+        XCTAssertTrue(value.waitForExistence(timeout: 5))
+        XCTAssertEqual(value.label, "62 ms")
+    }
+
+    @MainActor
     func testEmptyHistoryKeepsDateNavigation() {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing", "--empty-history"]

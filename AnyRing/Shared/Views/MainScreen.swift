@@ -154,6 +154,7 @@ struct ShapeSelectionView: View {
                             TripleRingView(size: 86, ring1: preview(snapshots.first, progress: 0.85),
                                            ring2: preview(snapshots.second, progress: 0.65), ring3: preview(snapshots.third, progress: 0.45),
                                            simplified: true, shape: shape)
+                                .equatable()
                             HStack(spacing: 5) {
                                 Text(shape.name).font(.subheadline)
                                 if selection == shape { Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint) }

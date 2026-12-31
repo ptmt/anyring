@@ -48,14 +48,11 @@ struct TemplatesView: View {
 
     private func selected(_ palette: RingPalette) -> Bool {
         guard let current else { return false }
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = .sortedKeys
         return zip(current.list, palette.snapshots.list).allSatisfy { lhs, rhs in
-            var appearance = lhs
-            appearance = RingSnapshot(progress: rhs.progress, mainColor: appearance.mainColor,
-                gradient: appearance.gradient, secondaryColor: appearance.secondaryColor,
-                outerGlow: appearance.outerGlow, innerGlow: appearance.innerGlow, glowStyle: appearance.glowStyle)
-            return (try? encoder.encode(appearance)) == (try? encoder.encode(rhs))
+            let appearance = RingSnapshot(progress: rhs.progress, mainColor: lhs.mainColor,
+                gradient: lhs.gradient, secondaryColor: lhs.secondaryColor,
+                outerGlow: lhs.outerGlow, innerGlow: lhs.innerGlow, glowStyle: lhs.glowStyle)
+            return appearance == rhs
         }
     }
 
@@ -63,20 +60,22 @@ struct TemplatesView: View {
         ScrollView(.horizontal) {
             HStack(spacing: 14) {
                 ForEach(RingPalette.all) { palette in
+                    let isSelected = selected(palette)
                     Button { onSelect?(palette.snapshots) } label: {
                         VStack(spacing: 8) {
                             TripleRingView(size: 62, ring1: palette.snapshots.first, ring2: palette.snapshots.second,
                                            ring3: palette.snapshots.third, simplified: true, shape: shape)
+                                .equatable()
                             HStack(spacing: 3) {
                                 Text(palette.name)
-                                if selected(palette) { Image(systemName: "checkmark.circle.fill") }
+                                if isSelected { Image(systemName: "checkmark.circle.fill") }
                             }.font(.caption).foregroundStyle(.primary)
                         }
                         .frame(width: 86).padding(.vertical, 8)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("\(palette.name) palette")
-                    .accessibilityAddTraits(selected(palette) ? .isSelected : [])
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                     .accessibilityIdentifier("palette.\(palette.id)")
                 }
             }
@@ -162,6 +161,7 @@ struct SavedConfigurationsView: View {
                                     let snapshots = preview(record.config)
                                     TripleRingView(size: 44, ring1: snapshots.first, ring2: snapshots.second,
                                         ring3: snapshots.third, simplified: true, shape: record.config.global.shape)
+                                        .equatable()
                                         .padding(6)
                                         .savedSelectionFrame("preview.\(record.name)")
                                     Text(record.name).font(.caption2).lineLimit(2)
